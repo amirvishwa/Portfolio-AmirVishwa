@@ -1,0 +1,40 @@
+:root {
+  /* Core Palette */
+  --color-void: #0D0E12;
+  --color-slate: #111318;
+  --color-chalk: #F1F1EF;
+  --color-chalk-light: #F1F1EF;
+  --color-muted: #85858D;
+  --color-accent: #B9F45A;
+  --color-electric: #82A9F5;
+  --color-border: #292B31;
+  --color-border-strong: rgba(241, 241, 239, 0.22);
+
+  /* Editorial Grid & Spacing */
+  --grid-gap: 2vw;
+  --base-padding-x: max(5vw, 32px);
+  --base-padding-y: clamp(24px, 3.5vw, 48px);
+  --cross-size: clamp(0.75rem, 0.9vw, 1.1rem);
+
+  /* Typography Scales */
+  --text-display-hero: clamp(3rem, 7.8vw, 9.5rem);
+  --text-display-section: clamp(2.75rem, 7.2vw, 8.75rem);
+  --text-display-closing: clamp(2.5rem, 6.8vw, 8.25rem);
+  --text-editorial-lead: clamp(1.125rem, 1.8vw, 2rem);
+  --text-body-fluid: clamp(0.95rem, 1.08vw, 1.18rem);
+}
+
+@media (max-width: 812px) {
+  :root {
+    --grid-gap: 4vw;
+    --base-padding-x: 20px;
+    --base-padding-y: 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  :root {
+    --base-padding-x: 16px;
+    --base-padding-y: 16px;
+  }
+}

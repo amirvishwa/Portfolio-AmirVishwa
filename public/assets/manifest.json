@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "palette": {
+    "backgroundPrimary": "#0D0E12",
+    "backgroundSecondary": "#111318",
+    "textPrimary": "#F1F1EF",
+    "textMuted": "#85858D",
+    "accentNeonLime": "#B9F45A",
+    "accentElectricBlue": "#82A9F5",
+    "borderHairline": "#292B31"
+  },
+  "assets": [
+    {
+      "id": "home-node-architecture",
+      "page": "Home (/)",
+      "path": "/assets/home/node_architecture.jpg",
+      "aspectRatio": "16:9",
+      "role": "WebGL static fallback & subtle editorial atmospheric backdrop paired with NeuralSpaceField Three.js scene"
+    },
+    {
+      "id": "about-editorial-sculpture",
+      "page": "About (/about)",
+      "path": "/assets/about/editorial_sculpture.jpg",
+      "aspectRatio": "3:4",
+      "role": "Asymmetrical clip-path reveal architectural sculpture paired with editorial biography and education telemetry"
+    },
+    {
+      "id": "sellofy-rag-visual",
+      "page": "Projects (/projects) & Case Study (/projects/sellofy-app)",
+      "path": "/assets/projects/sellofy/visual.jpg",
+      "aspectRatio": "16:9",
+      "role": "Sellofy.app AI/RAG node topology artwork overlaid with live interactive HTML5 Canvas network animation"
+    },
+    {
+      "id": "business-websites-visual",
+      "page": "Projects (/projects) & Case Study (/projects/business-websites)",
+      "path": "/assets/projects/business-websites/visual.jpg",
+      "aspectRatio": "16:9",
+      "role": "Business Websites modular slate-glass architecture artwork overlaid with live SVG architectural grid waves"
+    },
+    {
+      "id": "experience-timeline-art",
+      "page": "Experience (/experience)",
+      "path": "/assets/experience/timeline_art.jpg",
+      "aspectRatio": "4:3",
+      "role": "Architectural timeline anchor graphic paired with scroll-driven neon-lime timeline spine"
+    },
+    {
+      "id": "contact-beacon-visual",
+      "page": "Contact (/contact)",
+      "path": "/assets/contact/beacon_visual.jpg",
+      "aspectRatio": "16:9",
+      "role": "Fallback & ambient backdrop for the interactive ConvergingCore Three.js contact sculpture"
+    }
+  ]
+}
