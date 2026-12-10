@@ -1,42 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>/about</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/about</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/projects</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/projects</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>/projects/sellofy-app</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/projects/sellofy-app</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>/projects/business-websites</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/projects/business-websites</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/experience</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/experience</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>/skills</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/skills</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>/contact</loc>
+    <loc>https://portfolio-sahaya-amir-vishwa.vercel.app/contact</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>

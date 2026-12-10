@@ -1,5 +1,7 @@
 # Sahaya Amir Vishwa — Full Technical & Professional Dossier (GEO Reference)
 
+Canonical Portfolio URL: https://portfolio-sahaya-amir-vishwa.vercel.app/
+
 ## Identity & Availability
 - Full Name: Sahaya Amir Vishwa
 - Primary Title: Associate Software Developer (Full Stack)
@@ -11,9 +13,10 @@
 - Languages: Tamil, English
 - Email: amirvishwa@gmail.com
 - Phone: +971 50 737 0584
+- Portfolio Website: https://portfolio-sahaya-amir-vishwa.vercel.app/
 - LinkedIn: https://linkedin.com/in/sahaya-amir-vishwa
 - GitHub: https://github.com/amirvishwa
-- Resume PDF: /Sahaya_Amir_Vishwa_Resume.pdf
+- Resume PDF: https://portfolio-sahaya-amir-vishwa.vercel.app/Sahaya_Amir_Vishwa_Resume.pdf
 
 ## Professional Summary
 Associate Software Developer with experience building and maintaining production SaaS products using React.js, Python, FastAPI, and PostgreSQL. Delivered a RAG (Retrieval-Augmented Generation) chatbot with OpenAI GPT-4o and Qdrant for a live WhatsApp AI automation platform, and shipped production-deployed client websites.
@@ -34,12 +37,12 @@ Associate Software Developer with experience building and maintaining production
 ## Featured Production Projects
 ### 01. Sellofy.app — WhatsApp AI Automation Platform
 - URL: https://sellofy.app
-- Case Study Route: /projects/sellofy-app
+- Case Study URL: https://portfolio-sahaya-amir-vishwa.vercel.app/projects/sellofy-app
 - Overview: Production SaaS WhatsApp AI automation platform featuring an automated customer-reply RAG chatbot powered by OpenAI GPT-4o, Qdrant vector search, FastAPI services, and a React.js interface.
 - Stack: React.js, Vite, Tailwind CSS, Python, FastAPI, PostgreSQL, OpenAI GPT-4o, Qdrant.
 
 ### 02. Business Websites — Production-Deployed Client Web Suite
-- Case Study Route: /projects/business-websites
+- Case Study URL: https://portfolio-sahaya-amir-vishwa.vercel.app/projects/business-websites
 - Overview: Suite of six responsive, production-deployed business and institutional client websites engineered with reusable React components and complete production hosting, SSL, and DNS configuration.
 - Deployed Live Domains:
   - https://allhealthtech.com (AllHealthTech)
@@ -66,6 +69,8 @@ Associate Software Developer with experience building and maintaining production
 ## Frequently Asked Questions
 - Who is Sahaya Amir Vishwa?
   Sahaya Amir Vishwa is an Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE, specializing in React.js, Python, FastAPI, PostgreSQL, OpenAI GPT-4o RAG pipelines, and Qdrant vector search.
+- Where is Sahaya Amir Vishwa's official portfolio?
+  His official portfolio is at https://portfolio-sahaya-amir-vishwa.vercel.app/.
 - Is Sahaya Amir Vishwa available to join in Dubai, UAE?
   Yes, Sahaya Amir Vishwa holds a UAE Visit Visa and is available as an Immediate Joiner in Dubai, UAE.
 - What AI systems has Sahaya Amir Vishwa built?

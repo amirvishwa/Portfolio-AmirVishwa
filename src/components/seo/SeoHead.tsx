@@ -15,6 +15,7 @@ interface SeoHeadProps {
   extraSchema?: Record<string, unknown>;
 }
 
+const CANONICAL_ORIGIN = 'https://portfolio-sahaya-amir-vishwa.vercel.app';
 const DEFAULT_OG_IMAGE = '/assets/home/amir_portrait.jpg';
 
 function upsertMetaTag(
@@ -47,9 +48,9 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const origin = window.location.origin;
-    const canonicalUrl = `${origin}${pathname}`;
-    const absoluteImage = image.startsWith('http') ? image : `${origin}${image}`;
+    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    const canonicalUrl = `${CANONICAL_ORIGIN}${cleanPath}`;
+    const absoluteImage = image.startsWith('http') ? image : `${CANONICAL_ORIGIN}${image}`;
 
     document.title = title;
 
@@ -90,7 +91,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
           '@type': 'ListItem',
           position: idx + 1,
           name: item.name,
-          item: `${origin}${item.path}`,
+          item: `${CANONICAL_ORIGIN}${item.path}`,
         })),
       });
     }
