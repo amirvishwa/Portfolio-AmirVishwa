@@ -18,6 +18,13 @@
       "role": "WebGL static fallback & subtle editorial atmospheric backdrop paired with NeuralSpaceField Three.js scene"
     },
     {
+      "id": "home-hero-portrait",
+      "page": "Home (/) Hero",
+      "path": "/assets/home/amir_portrait.jpg",
+      "aspectRatio": "4:5",
+      "role": "Subject texture for InteractivePortrait3D Three.js depth-displacement, drag-to-tilt, hover-sheen, and tap-pulse hero stage"
+    },
+    {
       "id": "about-editorial-sculpture",
       "page": "About (/about)",
       "path": "/assets/about/editorial_sculpture.jpg",

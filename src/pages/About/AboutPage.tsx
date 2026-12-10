@@ -8,6 +8,7 @@ import { useDevice } from '../../context/DeviceContext';
 import { MagneticButton } from '../../components/common/MagneticButton';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -86,12 +87,22 @@ export const AboutPage: React.FC = () => {
       code: '03',
       title: 'Production Deployment & Ownership',
       detail:
-        'Managing hosting environments, SSL certificates, DNS routing, and Git/Docker workflows from local branch to reliable live domain.',
+        'Managing hosting environments, SSL certificates, DNS routing, and Git workflows from local branch to reliable live domain.',
     },
   ];
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title="About — Sahaya Amir Vishwa | Software Engineer in Dubai, UAE"
+        description="Background, B.E. Computer Science education at DMI Engineering College, full-stack RAG engineering approach, and immediate UAE availability of Sahaya Amir Vishwa."
+        image="/assets/about/editorial_sculpture.jpg"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'About', path: '/about' },
+        ]}
+        schemaType="AboutPage"
+      />
       {/* Subtle Ambient Vertical Light Beam */}
       <div
         aria-hidden="true"

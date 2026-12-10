@@ -15,6 +15,7 @@ import { useDevice } from '../../context/DeviceContext';
 import { ConvergingCoreCanvas } from '../../scenes/ContactScene/ConvergingCoreCanvas';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { cn } from '../../utils/cn';
 
 export const ContactPage: React.FC = () => {
@@ -61,6 +62,16 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title="Contact — Sahaya Amir Vishwa | Immediate Joiner in Dubai, UAE"
+        description="Contact Sahaya Amir Vishwa (amirvishwa@gmail.com, +971 50 737 0584, LinkedIn, GitHub) or download his verified CV PDF. Based in Rashidiya, Dubai, UAE with UAE Visit Visa."
+        image="/assets/contact/beacon_visual.jpg"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Contact', path: '/contact' },
+        ]}
+        schemaType="ContactPage"
+      />
       <div className="relative z-10 pt-28 sm:pt-36">
         {/* TOP HEADER */}
         <section className="editorial-container pb-12 sm:pb-16">

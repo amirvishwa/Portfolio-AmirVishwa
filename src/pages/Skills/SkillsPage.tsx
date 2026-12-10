@@ -6,6 +6,7 @@ import { useDevice } from '../../context/DeviceContext';
 import { MagneticButton } from '../../components/common/MagneticButton';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { cn } from '../../utils/cn';
 
 const ICONS = [Code2, Layers, Cpu, Database, ServerCog];
@@ -58,6 +59,15 @@ export const SkillsPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title="Technical Expertise & Stack — Sahaya Amir Vishwa | React, FastAPI, RAG AI"
+        description="Verified engineering capabilities of Sahaya Amir Vishwa across Python, JavaScript (ES6+), React.js, Vite, Tailwind CSS, FastAPI, PostgreSQL, MySQL, OpenAI GPT-4o RAG pipelines, Qdrant, and Git."
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Expertise', path: '/skills' },
+        ]}
+        schemaType="CollectionPage"
+      />
       <div className="relative z-10 pt-28 sm:pt-36">
         {/* TOP HEADER */}
         <section className="editorial-container pb-12 sm:pb-16">

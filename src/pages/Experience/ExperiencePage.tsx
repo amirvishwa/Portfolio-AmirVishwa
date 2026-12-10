@@ -8,6 +8,7 @@ import { useDevice } from '../../context/DeviceContext';
 import { MagneticButton } from '../../components/common/MagneticButton';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { cn } from '../../utils/cn';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,6 +77,16 @@ export const ExperiencePage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title="Experience — Sahaya Amir Vishwa | Techjedi Software Company"
+        description="Work experience of Sahaya Amir Vishwa as Associate Software Developer (Full Stack) at Techjedi Software Company (Aug 2025 – November 2026): React.js, FastAPI, PostgreSQL, OpenAI GPT-4o RAG, and Qdrant."
+        image="/assets/experience/timeline_art.jpg"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Experience', path: '/experience' },
+        ]}
+        schemaType="ProfilePage"
+      />
       <div className="relative z-10 pt-28 sm:pt-36">
         {/* TOP HEADER */}
         <section className="editorial-container pb-12 sm:pb-16">

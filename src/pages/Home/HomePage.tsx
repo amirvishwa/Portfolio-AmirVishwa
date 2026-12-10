@@ -9,9 +9,11 @@ import { experienceData } from '../../data/experience';
 import { educationData } from '../../data/education';
 import { useDevice } from '../../context/DeviceContext';
 import { HomeCanvas } from '../../scenes/HomeScene/HomeCanvas';
+import { InteractivePortrait3D } from '../../scenes/HomeScene/InteractivePortrait3D';
 import { MagneticButton } from '../../components/common/MagneticButton';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,15 +44,14 @@ export const HomePage: React.FC = () => {
       });
 
       gsap.from('.home-scroll-card', {
-        y: 36,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.14,
+        y: 28,
+        duration: 0.65,
+        stagger: 0.08,
         ease: 'power3.out',
-        clearProps: 'opacity,transform',
+        clearProps: 'transform',
         scrollTrigger: {
           trigger: '.home-selected-grid',
-          start: 'top 95%',
+          start: 'top 98%',
           once: true,
         },
       });
@@ -64,6 +65,12 @@ export const HomePage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text overflow-x-clip">
+      <SeoHead
+        title="Sahaya Amir Vishwa — Full-Stack Software Engineer & AI Web Developer (Dubai, UAE)"
+        description="Official portfolio of Sahaya Amir Vishwa, Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE. React.js, Python, FastAPI, PostgreSQL, OpenAI GPT-4o RAG pipelines, Qdrant, and production client websites."
+        breadcrumbs={[{ name: 'Home', path: '/' }]}
+        schemaType="ProfilePage"
+      />
       {/* Isolated Background Three.js Neural Space Field */}
       <HomeCanvas />
 
@@ -71,10 +78,10 @@ export const HomePage: React.FC = () => {
         {/* STAGE 01 — HERO */}
         <section
           aria-label="Hero Introduction"
-          className="editorial-container min-h-[min(100svh,940px)] flex flex-col justify-between pt-28 sm:pt-32 pb-10 sm:pb-14"
+          className="editorial-container min-h-[min(100svh,940px)] flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-12"
         >
           {/* Top Technical Telemetry Bar */}
-          <div className="home-hero-fade flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-5">
+          <div className="home-hero-fade flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
             <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em]">
               <span className="inline-block w-2 h-2 rounded-full bg-accent animate-pulse" />
               <span className="text-accent">01 // PORTFOLIO INDEX</span>
@@ -88,35 +95,36 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Center Monumental Typography & Asymmetrical Lead */}
-          <div className="my-auto py-10 sm:py-16 editorial-grid items-end gap-y-10">
-            <div className="col-span-6 md:col-span-12 lg:col-span-8">
-              <p className="home-hero-fade font-mono text-xs uppercase tracking-[0.22em] text-electric mb-5">
-                {profileData.headlineProfession}
-              </p>
+          {/* Center Monumental Typography + Interactive 3D Portrait Stage */}
+          <div className="my-auto py-8 sm:py-10 editorial-grid items-center gap-y-10">
+            {/* LEFT 7 COLUMNS — HEADLINE + BRIEFING + CTAS */}
+            <div className="col-span-6 md:col-span-12 lg:col-span-7 space-y-6 sm:space-y-8">
+              <div>
+                <p className="home-hero-fade font-mono text-xs uppercase tracking-[0.22em] text-electric mb-4">
+                  {profileData.headlineProfession}
+                </p>
 
-              <h1
-                className="font-heading font-semibold uppercase tracking-[-0.04em] leading-[0.9] text-chalk"
-                style={{ fontSize: 'var(--text-display-hero)' }}
-              >
-                <span className="line-mask">
-                  <span className="home-hero-line block">FULL-STACK</span>
-                </span>
-                <span className="line-mask">
-                  <span className="home-hero-line block text-chalk/90">ENGINEERING</span>
-                </span>
-                <span className="line-mask">
-                  <span className="home-hero-line block">
-                    <span className="text-accent">&amp; AI</span> SYSTEMS.
+                <h1
+                  className="font-heading font-semibold uppercase tracking-[-0.04em] leading-[0.9] text-chalk"
+                  style={{ fontSize: 'clamp(2.55rem, 6vw, 6.75rem)' }}
+                >
+                  <span className="line-mask">
+                    <span className="home-hero-line block">FULL-STACK</span>
                   </span>
-                </span>
-              </h1>
-            </div>
+                  <span className="line-mask">
+                    <span className="home-hero-line block text-chalk/90">ENGINEERING</span>
+                  </span>
+                  <span className="line-mask">
+                    <span className="home-hero-line block">
+                      <span className="text-accent">&amp; AI</span> SYSTEMS.
+                    </span>
+                  </span>
+                </h1>
+              </div>
 
-            {/* Right Column Technical Briefing Card */}
-            <div className="home-hero-fade col-span-6 md:col-span-12 lg:col-span-4">
-              <div className="bg-secondary/85 backdrop-blur-md border border-border rounded-2xl p-6 sm:p-7 space-y-5">
-                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+              {/* Compact Verified Engineering Briefing */}
+              <div className="home-hero-fade max-w-2xl bg-secondary/75 backdrop-blur-md border border-border rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
                   <span className="text-accent">{profileData.role}</span>
                   <span className="text-text-muted">{primaryExp.period}</span>
                 </div>
@@ -125,20 +133,28 @@ export const HomePage: React.FC = () => {
                   {profileData.summary}
                 </p>
 
-                <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-text-muted">
-                  <span>{profileData.additionalInfo.visa}</span>
-                  <span className="text-accent">{profileData.additionalInfo.availability}</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <MagneticButton to="/projects" variant="accent">
-                    Explore Work
-                  </MagneticButton>
-                  <MagneticButton to="/about" variant="slate">
-                    About Me
-                  </MagneticButton>
+                <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-text-muted">
+                    <span>{profileData.additionalInfo.visa}</span>
+                    <span className="text-border">&bull;</span>
+                    <span className="text-accent">{profileData.additionalInfo.availability}</span>
+                  </div>
                 </div>
               </div>
+
+              <div className="home-hero-fade flex flex-wrap items-center gap-3">
+                <MagneticButton to="/projects" variant="accent">
+                  Explore Work
+                </MagneticButton>
+                <MagneticButton to="/about" variant="slate">
+                  About Me
+                </MagneticButton>
+              </div>
+            </div>
+
+            {/* RIGHT 5 COLUMNS — INTERACTIVE 3D GESTURE PORTRAIT */}
+            <div className="col-span-6 md:col-span-12 lg:col-span-5">
+              <InteractivePortrait3D />
             </div>
           </div>
 
@@ -317,11 +333,58 @@ export const HomePage: React.FC = () => {
                   Interactive Stack Graph
                 </h3>
                 <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  Explore Python, TypeScript, React.js, FastAPI, PostgreSQL, Qdrant &amp; Docker in
-                  an interactive architecture graph.
+                  Explore Python, JavaScript (ES6+), React.js, FastAPI, PostgreSQL, OpenAI GPT-4o
+                  &amp; Qdrant in an interactive architecture graph.
                 </p>
               </div>
             </Link>
+          </div>
+        </section>
+
+        {/* STAGE 04 — GEO & RECRUITER QUICK FACTS SUMMARY */}
+        <section aria-label="Engineering Overview Facts" className="editorial-container py-10 sm:py-14">
+          <div className="rounded-2xl bg-secondary/75 border border-border p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <span className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
+                03 // VERIFIED PROFILE BRIEFING
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">
+                Dubai, UAE &bull; {profileData.additionalInfo.availability}
+              </span>
+            </div>
+
+            <dl className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-1.5">
+                <dt className="font-heading text-base font-medium text-chalk">
+                  Who is Sahaya Amir Vishwa?
+                </dt>
+                <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                  Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE, holding
+                  a {primaryEdu.degree} ({primaryEdu.year}).
+                </dd>
+              </div>
+
+              <div className="space-y-1.5">
+                <dt className="font-heading text-base font-medium text-chalk">
+                  What AI &amp; SaaS products did he deliver?
+                </dt>
+                <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                  Built the Retrieval-Augmented Generation (RAG) chatbot for Sellofy.app using
+                  OpenAI GPT-4o, Qdrant embeddings, FastAPI REST endpoints, PostgreSQL, and React.js.
+                </dd>
+              </div>
+
+              <div className="space-y-1.5">
+                <dt className="font-heading text-base font-medium text-chalk">
+                  Is he available immediately in UAE?
+                </dt>
+                <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                  Yes &mdash; holds a {profileData.additionalInfo.visa} with{' '}
+                  {profileData.additionalInfo.availability} status and six deployed production client
+                  websites delivered at {primaryExp.company}.
+                </dd>
+              </div>
+            </dl>
           </div>
         </section>
 

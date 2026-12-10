@@ -9,6 +9,7 @@ import { SellofyRagCanvas } from '../../components/projects/SellofyRagCanvas';
 import { WebsitesGridOverlay } from '../../components/projects/WebsitesGridOverlay';
 import { CrosshairDivider } from '../../components/common/CrosshairDivider';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { cn } from '../../utils/cn';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -60,6 +61,16 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title="Projects — Sahaya Amir Vishwa | Sellofy.app RAG AI & Production Web Suite"
+        description="Selected engineering work by Sahaya Amir Vishwa: Sellofy.app WhatsApp AI Automation RAG chatbot (OpenAI GPT-4o + Qdrant + FastAPI) and six deployed client business websites."
+        image="/assets/projects/sellofy/visual.jpg"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Projects', path: '/projects' },
+        ]}
+        schemaType="CollectionPage"
+      />
       <div className="relative z-10 pt-28 sm:pt-36">
         {/* TOP LUSION-INSPIRED PROJECTS HEADER */}
         <section className="editorial-container pb-12 sm:pb-16">

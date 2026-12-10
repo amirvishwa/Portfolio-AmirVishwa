@@ -1,0 +1,24 @@
+# Sahaya Amir Vishwa — Software Engineer / Web Developer
+
+> Portfolio of Sahaya Amir Vishwa, Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE. Verified experience building production SaaS platforms with React.js, Vite, Tailwind CSS, Python, FastAPI, PostgreSQL, OpenAI GPT-4o, and Qdrant vector databases. Available immediately in Dubai, UAE (UAE Visit Visa).
+
+## Core Navigation
+- [Home](/) — Interactive 3D portfolio index, role summary, and featured work preview
+- [About](/about) — Engineering philosophy, profile telemetry, and DMI Engineering College education
+- [Selected Projects](/projects) — Production case studies and interactive technical architectures
+- [Sellofy.app Case Study](/projects/sellofy-app) — WhatsApp AI Automation Platform powered by OpenAI GPT-4o & Qdrant RAG
+- [Business Websites Suite](/projects/business-websites) — Six production-deployed client domains with hosting, SSL, and DNS
+- [Work Experience](/experience) — Associate Software Developer (Full Stack) at Techjedi Software Company
+- [Technical Expertise](/skills) — Interactive stack graph across languages, frontend, backend/AI, databases, and DevOps
+- [Contact](/contact) — Direct email, UAE phone, LinkedIn, GitHub, and resume download
+
+## Direct Contact & Profiles
+- Name: Sahaya Amir Vishwa
+- Role: Associate Software Developer (Full Stack) / Software Engineer / Web Developer
+- Location: Rashidiya, Dubai, UAE
+- Email: amirvishwa@gmail.com
+- Phone: +971 50 737 0584
+- LinkedIn: https://linkedin.com/in/sahaya-amir-vishwa
+- GitHub: https://github.com/amirvishwa
+- Resume PDF: /Sahaya_Amir_Vishwa_Resume.pdf
+- Full Technical Dossier: /llms-full.txt

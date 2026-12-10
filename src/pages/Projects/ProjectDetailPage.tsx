@@ -7,6 +7,7 @@ import { useDevice } from '../../context/DeviceContext';
 import { SellofyRagCanvas } from '../../components/projects/SellofyRagCanvas';
 import { WebsitesGridOverlay } from '../../components/projects/WebsitesGridOverlay';
 import { ScrollNextFooter } from '../../components/navigation/ScrollNextFooter';
+import { SeoHead } from '../../components/seo/SeoHead';
 import { cn } from '../../utils/cn';
 
 export const ProjectDetailPage: React.FC = () => {
@@ -43,6 +44,24 @@ export const ProjectDetailPage: React.FC = () => {
 
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
+      <SeoHead
+        title={`${project.title} — ${project.subtitle} | Sahaya Amir Vishwa`}
+        description={project.overview}
+        image={project.image}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Projects', path: '/projects' },
+          { name: project.title, path: `/projects/${project.id}` },
+        ]}
+        schemaType="SoftwareSourceCode"
+        extraSchema={{
+          programmingLanguage: project.technologies,
+          author: {
+            '@type': 'Person',
+            name: 'Sahaya Amir Vishwa',
+          },
+        }}
+      />
       <div className="relative z-10 pt-28 sm:pt-36">
         {/* TOP BREADCRUMB BAR */}
         <div className="editorial-container pb-8">
