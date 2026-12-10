@@ -4,13 +4,12 @@ Canonical Portfolio URL: https://portfolio-sahaya-amir-vishwa.vercel.app/
 
 ## Identity & Availability
 - Full Name: Sahaya Amir Vishwa
-- Primary Title: Associate Software Developer (Full Stack)
-- Profession: Software Engineer / Web Developer
+- Role: Software Engineer
 - Location: Rashidiya, Dubai, UAE
-- Visa Status: UAE Visit Visa
-- Availability: Immediate Joiner
+- Visa Status: UAE Visit Visa (Immediate Joiner)
+- Availability: Available to Join Immediately
 - Nationality: Indian
-- Languages: Tamil, English
+- Languages: English, Tamil
 - Email: amirvishwa@gmail.com
 - Phone: +971 50 737 0584
 - Portfolio Website: https://portfolio-sahaya-amir-vishwa.vercel.app/
@@ -19,59 +18,58 @@ Canonical Portfolio URL: https://portfolio-sahaya-amir-vishwa.vercel.app/
 - Resume PDF: https://portfolio-sahaya-amir-vishwa.vercel.app/Sahaya_Amir_Vishwa_Resume.pdf
 
 ## Professional Summary
-Associate Software Developer with experience building and maintaining production SaaS products using React.js, Python, FastAPI, and PostgreSQL. Delivered a RAG (Retrieval-Augmented Generation) chatbot with OpenAI GPT-4o and Qdrant for a live WhatsApp AI automation platform, and shipped production-deployed client websites.
+Software Engineer based in Rashidiya, Dubai, on a UAE Visit Visa and available to join immediately. Builds production features for Sellofy.app, an AI-powered communication and CRM platform, using React, FastAPI and PostgreSQL. Built a retrieval-augmented generation (RAG) chatbot using document chunking, embeddings and semantic retrieval with Qdrant and OpenAI APIs to produce grounded replies, and automated-response workflows through the WhatsApp Business API. Works with AWS SES for email marketing configured with the user's own API key, verifies APIs with Swagger and Postman, uses Claude Code and Cursor to accelerate delivery, and manages production deployments including hosting, SSL and DNS.
 
-## Verified Work Experience
-### Techjedi Software Company — Associate Software Developer (Full Stack)
-- Period: Aug 2025 – November 2026
+## Professional Experience
+### Techjedi Software Company — Associate Software Engineer
+- Period: Aug 2025 – Nov 2026
 - Location: Chennai, India
 - Responsibilities:
-  1. Build and maintain full stack features for SaaS products using React.js, Vite, Tailwind CSS on the frontend and Python/FastAPI on the backend.
-  2. Developed the RAG-based chatbot for automated customer replies using OpenAI GPT-4o and the Qdrant vector database, covering embeddings, retrieval, and answer generation.
-  3. Designed and integrated REST APIs between the React frontend and FastAPI services so chatbot responses and application data reach users reliably.
-  4. Built CRUD modules backed by PostgreSQL for internal applications, including CRM and task management screens.
-  5. Tested APIs with Swagger and Postman, resolved integration bugs, and collaborated through Git/GitHub workflows.
-  6. Deployed and maintained production client websites, including hosting, SSL, and DNS configuration.
-- Technologies: React.js, Vite, Tailwind CSS, Python, FastAPI, OpenAI GPT-4o, Qdrant, PostgreSQL, REST APIs, Swagger, Postman, Git/GitHub.
+  1. Engineered the RAG chatbot pipeline using Qdrant vector storage and OpenAI APIs, implementing document chunking, embedding generation, semantic retrieval and grounded automated replies.
+  2. Contributed to backend services in Python/FastAPI and PostgreSQL (state management), supporting WhatsApp Business API messaging flows, AWS SES email delivery modules and Contacts/CRM CRUD APIs — secure external API integrations via REST APIs.
+  3. Designed and built complete frontend modules in React.js, Vite and Tailwind CSS for a live multi-tenant SaaS product, delivering responsive interfaces and seamless API integration.
+  4. Verified API endpoints using Swagger and Postman, accelerated feature delivery with Claude Code and Cursor, and managed production client deployments including hosting, SSL and DNS.
 
-## Featured Production Projects
-### 01. Sellofy.app — WhatsApp AI Automation Platform
+## Key Projects
+### 01. Sellofy.app — AI Powered WhatsApp/Email/Social Automation SaaS
 - URL: https://sellofy.app
 - Case Study URL: https://portfolio-sahaya-amir-vishwa.vercel.app/projects/sellofy-app
-- Overview: Production SaaS WhatsApp AI automation platform featuring an automated customer-reply RAG chatbot powered by OpenAI GPT-4o, Qdrant vector search, FastAPI services, and a React.js interface.
-- Stack: React.js, Vite, Tailwind CSS, Python, FastAPI, PostgreSQL, OpenAI GPT-4o, Qdrant.
+- Technologies: React, FastAPI, PostgreSQL, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES
+- Details:
+  - WhatsApp Automation & RAG: Built automated responses via the WhatsApp Business API, grounded by RAG — document chunking and embeddings indexed in Qdrant (vector database), with semantic retrieval via OpenAI APIs for replies based on uploaded content.
+  - Backend & CRM: Built FastAPI and PostgreSQL services for messaging flows and contact / CRM management.
+  - Email Marketing: Integrated AWS SES for email marketing and email dispatch, including configuring a user's own API key so they can send email from their account.
+  - Frontend: Built React interfaces for chatbot management, contact lists and messaging workflows, connected to FastAPI endpoints.
 
-### 02. Business Websites — Production-Deployed Client Web Suite
+### 02. Production Business Websites Portfolio
 - Case Study URL: https://portfolio-sahaya-amir-vishwa.vercel.app/projects/business-websites
-- Overview: Suite of six responsive, production-deployed business and institutional client websites engineered with reusable React components and complete production hosting, SSL, and DNS configuration.
+- Technologies: React.js, JavaScript, Tailwind CSS
+- Details: Designed, developed and deployed responsive, SEO-ready web applications using reusable React components for allhealthtech.com, granviasmj.com, skilltill.com, thej.academy, smjfloors.com and timberedge.co.in.
 - Deployed Live Domains:
-  - https://allhealthtech.com (AllHealthTech)
-  - https://granviasmj.com (Granvia SMJ)
-  - https://skilltill.com (SkillTill)
-  - https://thej.academy (TheJ Academy)
-  - https://smjfloors.com (SMJ Floors)
-  - https://timberedge.co.in (TimberEdge)
-- Stack: React.js, JavaScript (ES6+), Tailwind CSS, Hosting, SSL, DNS.
+  - https://allhealthtech.com
+  - https://granviasmj.com
+  - https://skilltill.com
+  - https://thej.academy
+  - https://smjfloors.com
+  - https://timberedge.co.in
+
+## Technical Skills
+- AI & Integrations: RAG, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES
+- Backend: Python, FastAPI, PostgreSQL
+- Frontend: React, JavaScript, Tailwind CSS, Vite
+- AI-Assisted Development: Claude Code, Cursor
+- Tools & Deployment: Git/GitHub, Swagger, Postman, Hosting, SSL, DNS
 
 ## Education
-- Degree: Bachelor of Engineering (B.E.), Computer Science
+- Degree: Bachelor of Engineering (B.E.) in Computer Science
+- Period: 2021 – 2025
 - Institution: DMI Engineering College, Kanyakumari, India
-- Graduation Year: 2025
-- Academic Score: 75%
-
-## Technical Expertise (No Artificial Ratings)
-- Programming Languages: Python, JavaScript (ES6+), SQL, HTML5, CSS3
-- Frontend Development: React.js, Vite, Tailwind CSS, Responsive Design, Reusable Components, REST API Integration
-- Backend & AI / Data: FastAPI, RESTful APIs, CRUD Operations, API Authentication, RAG Pipelines, OpenAI GPT-4o, Embeddings, Qdrant (Vector Database), LLM Integration
-- Databases: PostgreSQL, MySQL
-- DevOps, Tools & Concepts: Git, GitHub, Railway, Hosting, SSL, DNS, Swagger, Postman, OOP, DBMS
+- Percentage: 75%
 
 ## Frequently Asked Questions
 - Who is Sahaya Amir Vishwa?
-  Sahaya Amir Vishwa is an Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE, specializing in React.js, Python, FastAPI, PostgreSQL, OpenAI GPT-4o RAG pipelines, and Qdrant vector search.
-- Where is Sahaya Amir Vishwa's official portfolio?
-  His official portfolio is at https://portfolio-sahaya-amir-vishwa.vercel.app/.
-- Is Sahaya Amir Vishwa available to join in Dubai, UAE?
-  Yes, Sahaya Amir Vishwa holds a UAE Visit Visa and is available as an Immediate Joiner in Dubai, UAE.
-- What AI systems has Sahaya Amir Vishwa built?
-  He engineered the RAG (Retrieval-Augmented Generation) customer-reply chatbot pipeline on Sellofy.app using document embeddings stored in Qdrant, FastAPI REST APIs, OpenAI GPT-4o, and a React.js frontend.
+  Sahaya Amir Vishwa is a Software Engineer based in Rashidiya, Dubai, UAE, specializing in React, Python/FastAPI, PostgreSQL, RAG chatbots (Qdrant + OpenAI APIs), WhatsApp Business API automation, and AWS SES email marketing.
+- Is Sahaya Amir Vishwa available to join immediately in Dubai, UAE?
+  Yes, he holds a UAE Visit Visa (Immediate Joiner) and is available to join immediately.
+- What did Sahaya Amir Vishwa build on Sellofy.app?
+  He engineered the RAG chatbot pipeline (document chunking, embeddings, Qdrant storage, OpenAI semantic retrieval), FastAPI & PostgreSQL CRM/messaging APIs, WhatsApp Business API automated response flows, AWS SES email dispatch with user-configured API keys, and React management interfaces.

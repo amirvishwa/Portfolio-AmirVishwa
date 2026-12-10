@@ -66,8 +66,8 @@ export const HomePage: React.FC = () => {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text overflow-x-clip">
       <SeoHead
-        title="Sahaya Amir Vishwa — Full-Stack Software Engineer & AI Web Developer (Dubai, UAE)"
-        description="Official portfolio of Sahaya Amir Vishwa, Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE. React.js, Python, FastAPI, PostgreSQL, OpenAI GPT-4o RAG pipelines, Qdrant, and production client websites."
+        title="Sahaya Amir Vishwa — Software Engineer | AI SaaS, RAG & Full-Stack (Dubai, UAE)"
+        description="Official portfolio of Sahaya Amir Vishwa, Software Engineer based in Rashidiya, Dubai, UAE (UAE Visit Visa, Available Immediately). Builds production SaaS products with React, FastAPI, PostgreSQL, Qdrant & OpenAI RAG pipelines, WhatsApp Business API, and AWS SES."
         breadcrumbs={[{ name: 'Home', path: '/' }]}
         schemaType="ProfilePage"
       />
@@ -125,7 +125,7 @@ export const HomePage: React.FC = () => {
               {/* Compact Verified Engineering Briefing */}
               <div className="home-hero-fade max-w-2xl bg-secondary/75 backdrop-blur-md border border-border rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
-                  <span className="text-accent">{profileData.role}</span>
+                  <span className="text-accent">{primaryExp.role}</span>
                   <span className="text-text-muted">{primaryExp.period}</span>
                 </div>
 
@@ -161,9 +161,9 @@ export const HomePage: React.FC = () => {
           {/* Bottom Hero Strip */}
           <div className="home-hero-fade flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-border/80">
             <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted">
-              <span>React.js &bull; FastAPI &bull; PostgreSQL</span>
+              <span>React &bull; FastAPI &bull; PostgreSQL</span>
               <span className="hidden md:inline">&bull;</span>
-              <span className="hidden md:inline">OpenAI GPT-4o &bull; Qdrant RAG</span>
+              <span className="hidden md:inline">Qdrant RAG &bull; OpenAI APIs &bull; AWS SES</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -333,8 +333,8 @@ export const HomePage: React.FC = () => {
                   Interactive Stack Graph
                 </h3>
                 <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  Explore Python, JavaScript (ES6+), React.js, FastAPI, PostgreSQL, OpenAI GPT-4o
-                  &amp; Qdrant in an interactive architecture graph.
+                  Explore RAG, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES, FastAPI,
+                  PostgreSQL, React, Claude Code &amp; Cursor.
                 </p>
               </div>
             </Link>
@@ -359,8 +359,8 @@ export const HomePage: React.FC = () => {
                   Who is Sahaya Amir Vishwa?
                 </dt>
                 <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE, holding
-                  a {primaryEdu.degree} ({primaryEdu.year}).
+                  {profileData.role} based in Rashidiya, Dubai, UAE, holding a {primaryEdu.degree}{' '}
+                  ({primaryEdu.year}).
                 </dd>
               </div>
 
@@ -369,8 +369,9 @@ export const HomePage: React.FC = () => {
                   What AI &amp; SaaS products did he deliver?
                 </dt>
                 <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  Built the Retrieval-Augmented Generation (RAG) chatbot for Sellofy.app using
-                  OpenAI GPT-4o, Qdrant embeddings, FastAPI REST endpoints, PostgreSQL, and React.js.
+                  Built production features for Sellofy.app including a RAG chatbot (Qdrant +
+                  OpenAI APIs), WhatsApp Business API automation, AWS SES email marketing, and
+                  FastAPI/PostgreSQL CRM modules.
                 </dd>
               </div>
 
@@ -379,9 +380,8 @@ export const HomePage: React.FC = () => {
                   Is he available immediately in UAE?
                 </dt>
                 <dd className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  Yes &mdash; holds a {profileData.additionalInfo.visa} with{' '}
-                  {profileData.additionalInfo.availability} status and six deployed production client
-                  websites delivered at {primaryExp.company}.
+                  Yes &mdash; holds a {profileData.additionalInfo.visa} ({profileData.additionalInfo.availability})
+                  with six deployed SEO-ready client websites built at {primaryExp.company}.
                 </dd>
               </div>
             </dl>

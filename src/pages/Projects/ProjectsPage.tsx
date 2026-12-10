@@ -62,8 +62,8 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
       <SeoHead
-        title="Projects — Sahaya Amir Vishwa | Sellofy.app RAG AI & Production Web Suite"
-        description="Selected engineering work by Sahaya Amir Vishwa: Sellofy.app WhatsApp AI Automation RAG chatbot (OpenAI GPT-4o + Qdrant + FastAPI) and six deployed client business websites."
+        title="Projects — Sahaya Amir Vishwa | Sellofy.app AI SaaS & Production Websites"
+        description="Selected engineering work by Sahaya Amir Vishwa: Sellofy.app AI Powered WhatsApp/Email/Social Automation SaaS (RAG, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES) and six SEO-ready production client websites."
         image="/assets/projects/sellofy/visual.jpg"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -110,12 +110,13 @@ export const ProjectsPage: React.FC = () => {
             {/* Compact Right-Aligned Summary */}
             <div className="proj-meta-reveal col-span-6 md:col-span-12 lg:col-span-4 lg:pb-2">
               <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-                Production AI automation and responsive multi-domain web engineering built with{' '}
-                <span className="text-chalk">React.js</span>,{' '}
+                AI-powered SaaS communication systems and SEO-ready web applications engineered with{' '}
+                <span className="text-chalk">React</span>,{' '}
                 <span className="text-chalk">FastAPI</span>,{' '}
                 <span className="text-chalk">PostgreSQL</span>,{' '}
-                <span className="text-accent">OpenAI GPT-4o</span>, and{' '}
-                <span className="text-electric">Qdrant</span>.
+                <span className="text-accent">Qdrant &amp; OpenAI APIs</span>,{' '}
+                <span className="text-electric">WhatsApp Business API</span>, and{' '}
+                <span className="text-electric">AWS SES</span>.
               </p>
             </div>
           </div>

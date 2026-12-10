@@ -63,8 +63,8 @@ export const ContactPage: React.FC = () => {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
       <SeoHead
-        title="Contact — Sahaya Amir Vishwa | Immediate Joiner in Dubai, UAE"
-        description="Contact Sahaya Amir Vishwa (amirvishwa@gmail.com, +971 50 737 0584, LinkedIn, GitHub) or download his verified CV PDF. Based in Rashidiya, Dubai, UAE with UAE Visit Visa."
+        title="Contact — Sahaya Amir Vishwa | Software Engineer in Dubai, UAE"
+        description="Contact Sahaya Amir Vishwa (amirvishwa@gmail.com, +971 50 737 0584, LinkedIn, GitHub) or download his verified CV PDF. Based in Rashidiya, Dubai, UAE with UAE Visit Visa — Available to Join Immediately."
         image="/assets/contact/beacon_visual.jpg"
         breadcrumbs={[
           { name: 'Home', path: '/' },

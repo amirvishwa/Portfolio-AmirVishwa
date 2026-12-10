@@ -79,15 +79,15 @@ export const AboutPage: React.FC = () => {
     },
     {
       code: '02',
-      title: 'Backend Services & RAG AI Pipelines',
+      title: 'Backend Services, RAG & Integrations',
       detail:
-        'Connecting Python FastAPI REST services, PostgreSQL schemas, OpenAI GPT-4o models, and Qdrant vector embeddings for grounded automated responses.',
+        'Building Python/FastAPI REST APIs and PostgreSQL state management supporting Qdrant + OpenAI APIs RAG chatbots, WhatsApp Business API messaging flows, and AWS SES email marketing.',
     },
     {
       code: '03',
-      title: 'Production Deployment & Ownership',
+      title: 'AI-Assisted Delivery & Production Ops',
       detail:
-        'Managing hosting environments, SSL certificates, DNS routing, and Git workflows from local branch to reliable live domain.',
+        'Accelerating delivery with Claude Code and Cursor, verifying APIs via Swagger and Postman, and managing production deployments including hosting, SSL, and DNS.',
     },
   ];
 
@@ -317,7 +317,7 @@ export const AboutPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-4 sm:gap-6 shrink-0">
               <div className="px-5 py-4 rounded-xl bg-background border border-border">
                 <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted mb-1">
-                  Graduated
+                  Period
                 </div>
                 <div className="font-heading text-2xl font-semibold text-chalk">{edu.year}</div>
               </div>

@@ -26,7 +26,7 @@ const CORE_Y = 215;
 export const SkillsPage: React.FC = () => {
   const { prefersReducedMotion } = useDevice();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [selectedIdx, setSelectedIdx] = useState<number>(2); // Default highlight Backend & AI / Data
+  const [selectedIdx, setSelectedIdx] = useState<number>(0); // Default highlight AI & Integrations
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,8 +60,8 @@ export const SkillsPage: React.FC = () => {
   return (
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
       <SeoHead
-        title="Technical Expertise & Stack — Sahaya Amir Vishwa | React, FastAPI, RAG AI"
-        description="Verified engineering capabilities of Sahaya Amir Vishwa across Python, JavaScript (ES6+), React.js, Vite, Tailwind CSS, FastAPI, PostgreSQL, MySQL, OpenAI GPT-4o RAG pipelines, Qdrant, and Git."
+        title="Technical Expertise & Stack — Sahaya Amir Vishwa | RAG, FastAPI, React"
+        description="Verified engineering capabilities of Sahaya Amir Vishwa across RAG, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES, Python, FastAPI, PostgreSQL, React, JavaScript, Tailwind CSS, Vite, Claude Code, and Cursor."
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Expertise', path: '/skills' },

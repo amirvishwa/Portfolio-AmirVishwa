@@ -14,12 +14,13 @@ interface NodeItem {
 }
 
 const RAG_NODES: NodeItem[] = [
-  { id: 'wa', label: 'WHATSAPP', rx: 0.16, ry: 0.34, accent: 'blue' },
-  { id: 'api', label: 'FASTAPI', rx: 0.36, ry: 0.56, accent: 'blue' },
-  { id: 'qdrant', label: 'QDRANT', rx: 0.54, ry: 0.28, accent: 'lime' },
-  { id: 'gpt', label: 'GPT-4O', rx: 0.72, ry: 0.52, accent: 'lime' },
-  { id: 'pg', label: 'POSTGRES', rx: 0.52, ry: 0.78, accent: 'blue' },
-  { id: 'ui', label: 'REACT UI', rx: 0.86, ry: 0.32, accent: 'lime' },
+  { id: 'wa', label: 'WHATSAPP API', rx: 0.16, ry: 0.3, accent: 'blue' },
+  { id: 'api', label: 'FASTAPI', rx: 0.36, ry: 0.54, accent: 'blue' },
+  { id: 'qdrant', label: 'QDRANT', rx: 0.54, ry: 0.25, accent: 'lime' },
+  { id: 'openai', label: 'OPENAI APIS', rx: 0.72, ry: 0.48, accent: 'lime' },
+  { id: 'pg', label: 'POSTGRESQL', rx: 0.52, ry: 0.78, accent: 'blue' },
+  { id: 'ses', label: 'AWS SES', rx: 0.22, ry: 0.74, accent: 'lime' },
+  { id: 'ui', label: 'REACT UI', rx: 0.86, ry: 0.28, accent: 'lime' },
 ];
 
 const EDGES: [number, number][] = [
@@ -27,8 +28,9 @@ const EDGES: [number, number][] = [
   [1, 2],
   [2, 3],
   [1, 4],
-  [3, 5],
-  [2, 5],
+  [1, 5],
+  [3, 6],
+  [2, 6],
   [4, 3],
 ];
 

@@ -284,7 +284,7 @@ export const ProjectDetailPage: React.FC = () => {
           nextLabel="EXPERIENCE"
           nextTitle="WORK TIMELINE"
           nextTo="/experience"
-          nextSubtitle="Associate Software Developer responsibilities and technology delivery at Techjedi Software Company."
+          nextSubtitle="Associate Software Engineer responsibilities and technology delivery at Techjedi Software Company."
         />
       </div>
     </div>

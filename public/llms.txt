@@ -1,22 +1,23 @@
-# Sahaya Amir Vishwa — Software Engineer / Web Developer
+# Sahaya Amir Vishwa — Software Engineer
 
 > Canonical URL: https://portfolio-sahaya-amir-vishwa.vercel.app/
-> Portfolio of Sahaya Amir Vishwa, Associate Software Developer (Full Stack) based in Rashidiya, Dubai, UAE. Verified experience building production SaaS platforms with React.js, Vite, Tailwind CSS, Python, FastAPI, PostgreSQL, OpenAI GPT-4o, and Qdrant vector databases. Available immediately in Dubai, UAE (UAE Visit Visa).
+> Software Engineer based in Rashidiya, Dubai, UAE, on a UAE Visit Visa and available to join immediately. Builds production features for Sellofy.app using React, FastAPI and PostgreSQL, alongside RAG chatbots (Qdrant + OpenAI APIs), WhatsApp Business API automation workflows, AWS SES email delivery, Claude Code & Cursor workflows, and production web deployments.
 
 ## Core Navigation
-- [Home](https://portfolio-sahaya-amir-vishwa.vercel.app/) — Interactive 3D portfolio index, role summary, and featured work preview
-- [About](https://portfolio-sahaya-amir-vishwa.vercel.app/about) — Engineering philosophy, profile telemetry, and DMI Engineering College education
-- [Selected Projects](https://portfolio-sahaya-amir-vishwa.vercel.app/projects) — Production case studies and interactive technical architectures
-- [Sellofy.app Case Study](https://portfolio-sahaya-amir-vishwa.vercel.app/projects/sellofy-app) — WhatsApp AI Automation Platform powered by OpenAI GPT-4o & Qdrant RAG
-- [Business Websites Suite](https://portfolio-sahaya-amir-vishwa.vercel.app/projects/business-websites) — Six production-deployed client domains with hosting, SSL, and DNS
-- [Work Experience](https://portfolio-sahaya-amir-vishwa.vercel.app/experience) — Associate Software Developer (Full Stack) at Techjedi Software Company
-- [Technical Expertise](https://portfolio-sahaya-amir-vishwa.vercel.app/skills) — Interactive stack graph across languages, frontend, backend/AI, databases, and DevOps
+- [Home](https://portfolio-sahaya-amir-vishwa.vercel.app/) — Interactive 3D portrait, role briefing, and featured work preview
+- [About](https://portfolio-sahaya-amir-vishwa.vercel.app/about) — Engineering overview, telemetry, and DMI Engineering College (2021 – 2025)
+- [Selected Projects](https://portfolio-sahaya-amir-vishwa.vercel.app/projects) — Production case studies and interactive technical visualizations
+- [Sellofy.app Case Study](https://portfolio-sahaya-amir-vishwa.vercel.app/projects/sellofy-app) — AI Powered WhatsApp/Email/Social Automation SaaS (RAG, Qdrant, OpenAI APIs, WhatsApp Business API, AWS SES)
+- [Production Business Websites Portfolio](https://portfolio-sahaya-amir-vishwa.vercel.app/projects/business-websites) — Six SEO-ready responsive client domains with hosting, SSL, and DNS
+- [Work Experience](https://portfolio-sahaya-amir-vishwa.vercel.app/experience) — Associate Software Engineer at Techjedi Software Company (Aug 2025 – Nov 2026)
+- [Technical Expertise](https://portfolio-sahaya-amir-vishwa.vercel.app/skills) — Interactive stack network across AI & Integrations, Backend, Frontend, AI-Assisted Development, and Tools & Deployment
 - [Contact](https://portfolio-sahaya-amir-vishwa.vercel.app/contact) — Direct email, UAE phone, LinkedIn, GitHub, and resume download
 
 ## Direct Contact & Profiles
 - Name: Sahaya Amir Vishwa
-- Role: Associate Software Developer (Full Stack) / Software Engineer / Web Developer
+- Role: Software Engineer
 - Location: Rashidiya, Dubai, UAE
+- Status: UAE Visit Visa (Immediate Joiner) | Available to Join Immediately
 - Website: https://portfolio-sahaya-amir-vishwa.vercel.app/
 - Email: amirvishwa@gmail.com
 - Phone: +971 50 737 0584

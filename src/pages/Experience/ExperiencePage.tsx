@@ -79,7 +79,7 @@ export const ExperiencePage: React.FC = () => {
     <div ref={rootRef} className="relative min-h-screen bg-background text-text tech-grid-surface overflow-x-clip">
       <SeoHead
         title="Experience — Sahaya Amir Vishwa | Techjedi Software Company"
-        description="Work experience of Sahaya Amir Vishwa as Associate Software Developer (Full Stack) at Techjedi Software Company (Aug 2025 – November 2026): React.js, FastAPI, PostgreSQL, OpenAI GPT-4o RAG, and Qdrant."
+        description="Work experience of Sahaya Amir Vishwa as Associate Software Engineer at Techjedi Software Company (Aug 2025 – Nov 2026): RAG chatbot (Qdrant + OpenAI APIs), Python/FastAPI, PostgreSQL, WhatsApp Business API, AWS SES, React.js, Claude Code, and Cursor."
         image="/assets/experience/timeline_art.jpg"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -118,8 +118,9 @@ export const ExperiencePage: React.FC = () => {
 
             <div className="exp-reveal col-span-6 md:col-span-12 lg:col-span-4 space-y-4">
               <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-                Full-stack SaaS engineering, RAG chatbot development, relational database modules,
-                and live production web deployment.
+                Multi-tenant SaaS engineering covering Qdrant &amp; OpenAI RAG pipelines, WhatsApp
+                Business API flows, AWS SES email delivery, PostgreSQL CRM APIs, React UIs, and
+                production hosting.
               </p>
               <a
                 href={profileData.resumeUrl}
