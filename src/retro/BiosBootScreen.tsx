@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
+import * as THREE from 'three';
 import { useDevice } from '../context/DeviceContext';
 
 interface BiosBootScreenProps {
@@ -11,7 +12,8 @@ interface BiosBootScreenProps {
  * Minimal black entrance screen:
  * - Centered name + small subtitle
  * - Single thin loading bar with % tied monotonically to real 3D asset loading
- * - Automatically fades smoothly into the 3D desk once loading reaches 100%
+ * - Automatically fades smoothly into the 3D desk when loading hits 100%,
+ *   LoadingManager.onLoad fires, or after an 8-second failsafe timeout.
  */
 export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
   fadingOut = false,
@@ -20,13 +22,15 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
   const { prefersReducedMotion } = useDevice();
 
   const [displayPct, setDisplayPct] = useState(prefersReducedMotion ? 100 : 0);
+  const [readyToEnter, setReadyToEnter] = useState(prefersReducedMotion);
 
   const maxTargetPctRef = useRef(prefersReducedMotion ? 100 : 0);
   const easedPctRef = useRef(prefersReducedMotion ? 100 : 0);
   const settledRef = useRef(prefersReducedMotion);
-  const completedRef = useRef(false);
+  const onStartRef = useRef(onStart);
+  onStartRef.current = onStart;
 
-  // Track monotonic target progress from Three.js DefaultLoadingManager via Drei's useProgress store
+  // Track monotonic target progress via Drei's useProgress store, THREE.DefaultLoadingManager, & hard 8s failsafe
   useEffect(() => {
     if (prefersReducedMotion) return;
 
@@ -38,6 +42,12 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
         window.clearTimeout(idleFinishTimer);
         idleFinishTimer = null;
       }
+    };
+
+    const markSettled = () => {
+      settledRef.current = true;
+      clearIdleFinish();
+      maxTargetPctRef.current = 100;
     };
 
     const updateFromProgress = (state: {
@@ -52,9 +62,7 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
         const settled = !state.active && state.loaded >= state.total;
 
         if (settled) {
-          settledRef.current = true;
-          clearIdleFinish();
-          maxTargetPctRef.current = 100;
+          markSettled();
         } else {
           const capped = Math.min(94, ratioPct);
           if (capped > maxTargetPctRef.current) {
@@ -62,12 +70,29 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
           }
           // If most items are loaded and external env HDR stalls briefly, gracefully settle after pause
           if (state.loaded >= state.total - 1 && idleFinishTimer === null) {
-            idleFinishTimer = window.setTimeout(() => {
-              settledRef.current = true;
-              maxTargetPctRef.current = 100;
-            }, 1400);
+            idleFinishTimer = window.setTimeout(markSettled, 1200);
           }
         }
+      }
+    };
+
+    // Hook THREE.DefaultLoadingManager.onLoad & onError directly (preserving existing Drei callbacks)
+    const manager = THREE.DefaultLoadingManager;
+    const prevOnLoad = manager.onLoad;
+    const prevOnError = manager.onError;
+
+    manager.onLoad = () => {
+      prevOnLoad?.();
+      markSettled();
+    };
+
+    manager.onError = (url: string) => {
+      console.warn('[BootLoader] Asset failed to load, continuing without blocking:', url);
+      prevOnError?.(url);
+      // Do not allow failed assets to trap user on boot screen
+      const st = useProgress.getState();
+      if (st.total > 0 && st.loaded >= st.total - 1 && idleFinishTimer === null) {
+        idleFinishTimer = window.setTimeout(markSettled, 600);
       }
     };
 
@@ -75,17 +100,27 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
     const unsub = useProgress.subscribe(updateFromProgress);
 
     // Fallback release if WebGL / asset loader never registers any items (e.g. 2D fallback)
-    const fallbackTimer = window.setTimeout(() => {
+    const emptyFallbackTimer = window.setTimeout(() => {
       if (useProgress.getState().total === 0) {
-        settledRef.current = true;
-        maxTargetPctRef.current = 100;
+        markSettled();
       }
     }, 1500);
+
+    // Hard 8-second failsafe so user can NEVER be trapped on boot screen
+    const hardTimeoutTimer = window.setTimeout(() => {
+      easedPctRef.current = 100;
+      markSettled();
+      setDisplayPct(100);
+      setReadyToEnter(true);
+    }, 8000);
 
     return () => {
       unsub();
       clearIdleFinish();
-      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(emptyFallbackTimer);
+      window.clearTimeout(hardTimeoutTimer);
+      manager.onLoad = prevOnLoad;
+      manager.onError = prevOnError;
     };
   }, [prefersReducedMotion]);
 
@@ -111,6 +146,11 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
         const next = Math.min(target, current + step);
         easedPctRef.current = next;
         setDisplayPct(next);
+        if (next >= 99.6) {
+          setReadyToEnter(true);
+        }
+      } else if (settledRef.current && current >= 99.6) {
+        setReadyToEnter(true);
       }
 
       if (easedPctRef.current < 100 || !settledRef.current) {
@@ -126,18 +166,16 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [prefersReducedMotion]);
 
-  // Auto-fade directly into desk scene once loading reaches 100%
+  // Trigger transition cleanly once readyToEnter latches true (never cancelled by displayPct ticks)
   useEffect(() => {
-    if (displayPct < 99.6 || completedRef.current) return;
-    completedRef.current = true;
-
-    const delay = prefersReducedMotion ? 80 : 220;
-    const fadeTimer = window.setTimeout(() => {
-      onStart();
+    if (!readyToEnter) return;
+    const delay = prefersReducedMotion ? 60 : 200;
+    const enterTimer = window.setTimeout(() => {
+      onStartRef.current();
     }, delay);
 
-    return () => window.clearTimeout(fadeTimer);
-  }, [displayPct, onStart, prefersReducedMotion]);
+    return () => window.clearTimeout(enterTimer);
+  }, [readyToEnter, prefersReducedMotion]);
 
   const pctRounded = Math.min(100, Math.round(displayPct));
 

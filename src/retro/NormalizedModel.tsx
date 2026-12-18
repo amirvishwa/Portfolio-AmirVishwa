@@ -1,6 +1,23 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { Component, Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+
+class ModelAssetBoundary extends Component<
+  { path: string; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: Error) {
+    console.warn(`[NormalizedModel] Skipping failed model (${this.props.path}):`, error.message);
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 export interface ModelInspection {
   path: string;
@@ -39,7 +56,7 @@ export interface NormalizedModelProps {
   name?: string;
 }
 
-export const NormalizedModel: React.FC<NormalizedModelProps> = ({
+const NormalizedModelInner: React.FC<NormalizedModelProps> = ({
   path,
   targetHeight,
   targetWidth,
@@ -221,3 +238,11 @@ export const NormalizedModel: React.FC<NormalizedModelProps> = ({
     </group>
   );
 };
+
+export const NormalizedModel: React.FC<NormalizedModelProps> = (props) => (
+  <ModelAssetBoundary path={props.path}>
+    <Suspense fallback={null}>
+      <NormalizedModelInner {...props} />
+    </Suspense>
+  </ModelAssetBoundary>
+);

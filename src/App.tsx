@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { CanvasErrorBoundary } from './components/canvas/CanvasErrorBoundary';
 import { useDevice } from './context/DeviceContext';
 import { DeskSceneView } from './retro/DeskSceneView';
@@ -39,12 +39,12 @@ export const App: React.FC = () => {
   const [fallbackRoute, setFallbackRoute] = useState<PortfolioRoute>(initialPortfolioRoute);
   const [fallbackLampOn, setFallbackLampOn] = useState(true);
 
-  const handleStartBoot = () => {
+  const handleStartBoot = useCallback(() => {
     setBooted(true);
     window.setTimeout(() => {
       setOverlayVisible(false);
     }, 950);
-  };
+  }, []);
 
   // Unlock audio and start subtle ambient desk tone silently on the first user gesture anywhere
   useEffect(() => {
