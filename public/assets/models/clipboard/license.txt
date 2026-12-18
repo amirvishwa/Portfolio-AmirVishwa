@@ -1,0 +1,8 @@
+Model Information:
+* title:	Clipboard
+* source:	https://sketchfab.com/3d-models/clipboard-4ddbcd71243441499bbc4e124570e736
+* author:	Console Art Cybernetic (https://sketchfab.com/cacybernetic)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

@@ -1,0 +1,8 @@
+Model Information:
+* title:	Binder Notebook
+* source:	https://sketchfab.com/3d-models/binder-notebook-111acd67fe81443b8c8486e27505fbe4
+* author:	Console Art Cybernetic (https://sketchfab.com/cacybernetic)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

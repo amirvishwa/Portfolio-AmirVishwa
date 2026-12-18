@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { DeviceProvider } from './context/DeviceContext';
-import { SmoothScrollProvider } from './context/SmoothScroll';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -15,9 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       }}
     >
       <DeviceProvider>
-        <SmoothScrollProvider>
-          <App />
-        </SmoothScrollProvider>
+        <App />
       </DeviceProvider>
     </BrowserRouter>
   </React.StrictMode>

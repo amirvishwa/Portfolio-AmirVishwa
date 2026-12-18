@@ -1,0 +1,8 @@
+Model Information:
+* title:	Old leather office chair
+* source:	https://sketchfab.com/3d-models/old-leather-office-chair-5f2076e080cd48a583ee66f0ccb52b88
+* author:	Timothy Ahene (https://sketchfab.com/timothyahene)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

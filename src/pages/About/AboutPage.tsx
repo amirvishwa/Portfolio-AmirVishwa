@@ -321,12 +321,14 @@ export const AboutPage: React.FC = () => {
                 </div>
                 <div className="font-heading text-2xl font-semibold text-chalk">{edu.year}</div>
               </div>
-              <div className="px-5 py-4 rounded-xl bg-background border border-accent/40">
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted mb-1">
-                  Academic Score
+              {edu.score && (
+                <div className="px-5 py-4 rounded-xl bg-background border border-accent/40">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted mb-1">
+                    Academic Score
+                  </div>
+                  <div className="font-heading text-2xl font-semibold text-accent">{edu.score}</div>
                 </div>
-                <div className="font-heading text-2xl font-semibold text-accent">{edu.score}</div>
-              </div>
+              )}
             </div>
           </div>
         </section>

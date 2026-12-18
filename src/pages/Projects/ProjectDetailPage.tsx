@@ -120,11 +120,13 @@ export const ProjectDetailPage: React.FC = () => {
 
           {/* Interactive Case Study Canvas Frame */}
           <div className="case-reveal relative aspect-[16/8] min-h-[280px] rounded-2xl overflow-hidden border border-border bg-secondary">
-            <img
-              src={project.image}
-              alt={`${project.title} system architecture`}
-              className="w-full h-full object-cover object-center"
-            />
+            {project.image && (
+              <img
+                src={project.image}
+                alt={`${project.title} system architecture`}
+                className="w-full h-full object-cover object-center"
+              />
+            )}
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-background/85 via-background/20 to-transparent"

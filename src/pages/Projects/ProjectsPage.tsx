@@ -154,14 +154,16 @@ export const ProjectsPage: React.FC = () => {
                       aria-label={`Open ${project.title} case study`}
                       className="relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[430px] overflow-hidden bg-background border-b lg:border-b-0 lg:border-r border-border block"
                     >
-                      <img
-                        src={project.image}
-                        alt={`${project.title} — ${project.subtitle}`}
-                        className={cn(
-                          'w-full h-full object-cover object-center transition-transform duration-700 ease-editorial',
-                          isHovered ? 'scale-[1.04]' : 'scale-100'
-                        )}
-                      />
+                      {project.image && (
+                        <img
+                          src={project.image}
+                          alt={`${project.title} — ${project.subtitle}`}
+                          className={cn(
+                            'w-full h-full object-cover object-center transition-transform duration-700 ease-editorial',
+                            isHovered ? 'scale-[1.04]' : 'scale-100'
+                          )}
+                        />
+                      )}
 
                       {/* Subtle dark tint so interactive Canvas/SVG lines stay crisp */}
                       <div

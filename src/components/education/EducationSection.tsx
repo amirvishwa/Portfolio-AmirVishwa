@@ -51,7 +51,8 @@ export const EducationSection: React.FC = () => {
 
                 <div className="flex items-center gap-3 font-mono text-sm shrink-0">
                   <span className="px-4 py-1.5 rounded-full border border-accent/40 text-accent bg-accent/5">
-                    {edu.year} • {edu.score}
+                    {edu.year}
+                    {edu.score ? ` • ${edu.score}` : ''}
                   </span>
                 </div>
               </div>

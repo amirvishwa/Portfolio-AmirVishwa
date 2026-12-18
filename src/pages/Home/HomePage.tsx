@@ -224,12 +224,14 @@ export const HomePage: React.FC = () => {
               >
                 {/* Visual Frame */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-background">
-                  <img
-                    src={project.image}
-                    alt={`${project.title} — ${project.subtitle}`}
-                    loading="lazy"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"
-                  />
+                  {project.image && (
+                    <img
+                      src={project.image}
+                      alt={`${project.title} — ${project.subtitle}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"
+                    />
+                  )}
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-transparent"
@@ -292,8 +294,8 @@ export const HomePage: React.FC = () => {
                   Engineering Mindset &amp; Education
                 </h3>
                 <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                  {primaryEdu.degree} at {primaryEdu.institution} ({primaryEdu.year} &bull;{' '}
-                  {primaryEdu.score}).
+                  {primaryEdu.degree} at {primaryEdu.institution} ({primaryEdu.year}
+                  {primaryEdu.score ? ` • ${primaryEdu.score}` : ''}).
                 </p>
               </div>
             </Link>

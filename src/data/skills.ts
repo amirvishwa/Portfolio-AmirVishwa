@@ -8,37 +8,69 @@ export interface SkillGroup {
 export const skillsData: SkillGroup[] = [
   {
     index: '01',
-    category: 'AI & Integrations',
+    category: 'Frontend',
     descriptor:
-      'Retrieval-Augmented Generation pipelines, vector storage, LLM semantic retrieval, and messaging/email APIs.',
-    items: ['RAG', 'Qdrant', 'OpenAI APIs', 'WhatsApp Business API', 'AWS SES'],
+      'Responsive UI design and customer-facing frontend development with React, JavaScript, Vite, and Tailwind CSS.',
+    items: [
+      'React',
+      'JavaScript',
+      'Vite',
+      'Tailwind CSS',
+      'HTML5',
+      'CSS3',
+      'Responsive UI Design',
+      'Web Development',
+      'SEO Basics',
+    ],
   },
   {
     index: '02',
     category: 'Backend',
     descriptor:
-      'High-performance Python API services, multi-tenant CRM CRUD workflows, and PostgreSQL state management.',
-    items: ['Python', 'FastAPI', 'PostgreSQL'],
+      'FastAPI REST APIs, PostgreSQL, MySQL, SQL, Redis, and contributed Python microservices.',
+    items: [
+      'Python',
+      'FastAPI',
+      'REST APIs',
+      'PostgreSQL',
+      'MySQL',
+      'SQL',
+      'Redis',
+      'Microservices (contributed)',
+    ],
   },
   {
     index: '03',
-    category: 'Frontend',
+    category: 'AI & Integrations',
     descriptor:
-      'Responsive, SEO-ready React interfaces, reusable component architecture, and fast Vite builds.',
-    items: ['React', 'JavaScript', 'Tailwind CSS', 'Vite'],
+      'RAG retrieval pipelines, WhatsApp Business API automation, AWS SES email marketing, AWS S3 media handling, and Razorpay integration.',
+    items: [
+      'RAG',
+      'Qdrant',
+      'OpenAI APIs',
+      'WhatsApp Business API',
+      'AWS SES Email Marketing',
+      'AWS S3 Frontend Media/File Handling',
+      'Razorpay Payment Integration',
+    ],
   },
   {
     index: '04',
-    category: 'AI-Assisted Development',
-    descriptor:
-      'Modern AI-accelerated engineering workflows used to ship and verify production SaaS features rapidly.',
-    items: ['Claude Code', 'Cursor'],
-  },
-  {
-    index: '05',
     category: 'Tools & Deployment',
     descriptor:
-      'Version control, API specification & testing, and end-to-end production hosting infrastructure.',
-    items: ['Git/GitHub', 'Swagger', 'Postman', 'Hosting', 'SSL', 'DNS'],
+      'Version control, API verification, AI-assisted development tools, and production hosting, SSL, DNS, and cloud release.',
+    items: [
+      'Git',
+      'GitHub',
+      'Railway',
+      'Firebase Deployment',
+      'Swagger',
+      'Postman',
+      'Hosting',
+      'SSL',
+      'DNS',
+      'Cursor',
+      'Claude Code',
+    ],
   },
 ];

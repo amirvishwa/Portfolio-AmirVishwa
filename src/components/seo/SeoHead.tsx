@@ -16,7 +16,7 @@ interface SeoHeadProps {
 }
 
 const CANONICAL_ORIGIN = 'https://portfolio-sahaya-amir-vishwa.vercel.app';
-const DEFAULT_OG_IMAGE = '/assets/home/amir_portrait.jpg';
+const DEFAULT_OG_IMAGE = '/assets/me.jpeg';
 
 function upsertMetaTag(
   selector: string,
