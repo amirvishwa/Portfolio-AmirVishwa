@@ -27,10 +27,21 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
 
   const maxTargetPctRef = useRef(prefersReducedMotion ? 100 : 0);
   const easedPctRef = useRef(prefersReducedMotion ? 100 : 0);
+  const settledRef = useRef(prefersReducedMotion);
 
   // Track monotonic target progress from Three.js DefaultLoadingManager via Drei's useProgress store
   useEffect(() => {
     if (prefersReducedMotion) return;
+
+    let idleFinishTimer: number | null = null;
+    const EXPECTED_MIN_ITEMS = 44; // 9 GLTFs + .bin buffers + textures so early .gltf batch doesn't jump to 96%
+
+    const clearIdleFinish = () => {
+      if (idleFinishTimer !== null) {
+        window.clearTimeout(idleFinishTimer);
+        idleFinishTimer = null;
+      }
+    };
 
     const updateFromProgress = (state: {
       active: boolean;
@@ -39,13 +50,26 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
       progress: number;
     }) => {
       if (state.total > 0) {
-        const ratioPct = Math.round((state.loaded / state.total) * 100);
-        const dreiPct = Math.round(state.progress || 0);
-        const combined = Math.max(ratioPct, dreiPct);
+        const effectiveTotal = state.active ? Math.max(state.total, EXPECTED_MIN_ITEMS) : state.total;
+        const ratioPct = (state.loaded / effectiveTotal) * 100;
         const settled = !state.active && state.loaded >= state.total;
-        const next = settled ? 100 : Math.min(96, combined);
-        if (next > maxTargetPctRef.current) {
-          maxTargetPctRef.current = next;
+
+        if (settled) {
+          settledRef.current = true;
+          clearIdleFinish();
+          maxTargetPctRef.current = 100;
+        } else {
+          const capped = Math.min(94, ratioPct);
+          if (capped > maxTargetPctRef.current) {
+            maxTargetPctRef.current = capped;
+          }
+          // If most items are loaded and external env HDR stalls briefly, gracefully settle after pause
+          if (state.loaded >= state.total - 1 && idleFinishTimer === null) {
+            idleFinishTimer = window.setTimeout(() => {
+              settledRef.current = true;
+              maxTargetPctRef.current = 100;
+            }, 1400);
+          }
         }
       }
     };
@@ -53,20 +77,22 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
     updateFromProgress(useProgress.getState());
     const unsub = useProgress.subscribe(updateFromProgress);
 
-    // Fallback release only if WebGL / asset loader never registers any items (e.g. 2D fallback)
+    // Fallback release if WebGL / asset loader never registers any items (e.g. 2D fallback)
     const fallbackTimer = window.setTimeout(() => {
       if (useProgress.getState().total === 0) {
+        settledRef.current = true;
         maxTargetPctRef.current = 100;
       }
-    }, 1800);
+    }, 1500);
 
     return () => {
       unsub();
+      clearIdleFinish();
       window.clearTimeout(fallbackTimer);
     };
   }, [prefersReducedMotion]);
 
-  // Smooth eased percentage glide without backward jumps
+  // Smooth continuous percentage glide (60fps scaleX + calm velocity cap, zero backward jumps)
   useEffect(() => {
     if (prefersReducedMotion) return;
     let rafId = 0;
@@ -76,21 +102,30 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const target = maxTargetPctRef.current;
+      // Gentle baseline trickle up to 18% while first GLTF manifests resolve so bar doesn't sit dead at 0%
+      const activeBaseline = settledRef.current ? 100 : Math.max(maxTargetPctRef.current, 14);
+      const target = Math.min(100, activeBaseline);
       const current = easedPctRef.current;
 
       if (current < target) {
         const diff = target - current;
-        const step = Math.min(diff, Math.max(10, diff * 3.8) * dt);
+        // Calm pace while loading, slightly brisker final settle once assets are ready
+        const maxRate = settledRef.current ? 78 : 54;
+        const speed = THREE_CLAMP(diff * 2.6, 12, maxRate);
+        const step = Math.min(diff, speed * dt);
         const next = Math.min(target, current + step);
         easedPctRef.current = next;
-        setDisplayPct(Math.round(next));
+        setDisplayPct(next);
       }
 
-      if (easedPctRef.current < 100 || target < 100) {
+      if (easedPctRef.current < 100 || !settledRef.current) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
+
+    function THREE_CLAMP(v: number, min: number, max: number) {
+      return Math.max(min, Math.min(max, v));
+    }
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
@@ -98,7 +133,7 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
 
   // When loading hits 100%, fade out the loader cleanly and replace it in-place with START
   useEffect(() => {
-    if (displayPct < 100 || showStart) return;
+    if (displayPct < 99.6 || showStart) return;
     if (prefersReducedMotion) {
       setLoaderFading(true);
       setShowStart(true);
@@ -107,11 +142,11 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
 
     const fadeTimer = window.setTimeout(() => {
       setLoaderFading(true);
-    }, 180);
+    }, 160);
 
     const swapTimer = window.setTimeout(() => {
       setShowStart(true);
-    }, 460);
+    }, 440);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -140,6 +175,8 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showStart, started]);
+
+  const pctRounded = Math.min(100, Math.round(displayPct));
 
   return (
     <div
@@ -170,12 +207,12 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
             >
               <div className="w-full h-[2px] bg-white/15 overflow-hidden">
                 <div
-                  className="h-full bg-white transition-[width] duration-150 ease-out"
-                  style={{ width: `${displayPct}%` }}
+                  className="w-full h-full bg-white origin-left will-change-transform"
+                  style={{ transform: `scaleX(${Math.max(0, Math.min(1, displayPct / 100))})` }}
                 />
               </div>
               <span className="font-bios text-[11px] tabular-nums text-white/75 tracking-[0.14em]">
-                {displayPct}%
+                {pctRounded}%
               </span>
             </div>
           ) : (

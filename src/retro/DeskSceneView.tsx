@@ -684,6 +684,7 @@ interface CameraRigProps {
   isMobile: boolean;
   isTouch: boolean;
   prefersReducedMotion: boolean;
+  mobilePanRef: React.MutableRefObject<number>;
 }
 
 const DOLLY_DURATION_SEC = 1.25;
@@ -700,11 +701,13 @@ const CameraRig: React.FC<CameraRigProps> = ({
   isMobile,
   isTouch,
   prefersReducedMotion,
+  mobilePanRef,
 }) => {
   const { camera, size } = useThree();
   const pointerRef = useRef({ x: 0, y: 0 });
   const parallaxRef = useRef({ x: 0, y: 0 });
   const parallaxWeightRef = useRef(isZoomed ? 0 : 1);
+  const dampedMobilePanRef = useRef(0);
   const currentPosRef = useRef(DESK_CAM_POS.clone());
   const currentTargetRef = useRef(DESK_CAM_TARGET.clone());
   const prevZoomedRef = useRef(isZoomed);
@@ -738,6 +741,18 @@ const CameraRig: React.FC<CameraRigProps> = ({
       CRT_SCREEN_LOCAL.width / 0.88 / (2 * Math.tan(fovRad / 2) * aspect);
     const zoomDist = Math.max(dForHeight, dForWidth);
 
+    const targetMobilePan = isMobile && !isZoomed ? mobilePanRef.current : 0;
+    if (prefersReducedMotion) {
+      dampedMobilePanRef.current = targetMobilePan;
+    } else {
+      dampedMobilePanRef.current = THREE.MathUtils.damp(
+        dampedMobilePanRef.current,
+        targetMobilePan,
+        8.5,
+        dt
+      );
+    }
+
     let desiredPos: THREE.Vector3;
     let desiredTarget: THREE.Vector3;
 
@@ -749,10 +764,23 @@ const CameraRig: React.FC<CameraRigProps> = ({
         0.52 / (2 * Math.tan(fovRad / 2) * aspect),
         1.15
       );
+      const pan = dampedMobilePanRef.current;
+      const panX = pan * 0.62;
+      const panShift = new THREE.Vector3(panX, 0, 0);
+
+      desiredTarget = SCREEN_WORLD_CENTER.clone()
+        .add(new THREE.Vector3(0, -0.02, 0))
+        .add(panShift);
       desiredPos = SCREEN_WORLD_CENTER.clone()
         .addScaledVector(SCREEN_NORMAL, mobileDist)
-        .add(new THREE.Vector3(0, 0.1, 0));
-      desiredTarget = SCREEN_WORLD_CENTER.clone().add(new THREE.Vector3(0, -0.02, 0));
+        .add(new THREE.Vector3(0, 0.1, 0))
+        .add(panShift);
+
+      if (Math.abs(pan) > 0.0005) {
+        const orbitOffset = desiredPos.clone().sub(desiredTarget);
+        orbitOffset.applyAxisAngle(AXIS_Y, -pan * THREE.MathUtils.degToRad(11));
+        desiredPos = desiredTarget.clone().add(orbitOffset);
+      }
     } else {
       desiredPos = DESK_CAM_POS.clone();
       desiredTarget = DESK_CAM_TARGET.clone();
@@ -858,7 +886,14 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   const [lampHintVisible, setLampHintVisible] = useState(true);
   const roomAndEnvRef = useRef<THREE.Group>(null);
   const shadowCatchersRef = useRef<THREE.Group>(null);
-  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerDownPosRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    startPan: number;
+    startedOnButton: boolean;
+  } | null>(null);
+  const mobilePanRef = useRef(0);
   const wasDraggingRef = useRef(false);
   const autoZoomInTimerRef = useRef<number | null>(null);
   const autoZoomOutTimerRef = useRef<number | null>(null);
@@ -924,6 +959,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   const enterZoom = (fromHover = false) => {
     clearHoverTimers();
     manualExitLockRef.current = false;
+    mobilePanRef.current = 0;
     zoomEnteredAtRef.current = performance.now();
     if (!fromHover) {
       soundEngine.unlockAudio();
@@ -1034,18 +1070,35 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   return (
     <div
       className="relative w-screen h-[100dvh] bg-[#15110d] overflow-hidden"
+      style={{ touchAction: booted && isMobile && !isZoomed ? 'none' : undefined }}
       onPointerDownCapture={(e) => {
-        pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+        const targetEl = e.target instanceof Element ? e.target : null;
+        pointerDownPosRef.current = {
+          pointerId: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          startPan: mobilePanRef.current,
+          startedOnButton: Boolean(targetEl?.closest('button')),
+        };
         wasDraggingRef.current = false;
       }}
       onPointerMoveCapture={(e) => {
         const down = pointerDownPosRef.current;
-        if (!down) return;
-        if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+        if (!down || down.pointerId !== e.pointerId) return;
+        const dx = e.clientX - down.x;
+        const dy = e.clientY - down.y;
+        if (Math.hypot(dx, dy) > 6) {
           wasDraggingRef.current = true;
+        }
+        if (booted && isMobile && !isZoomed && !down.startedOnButton) {
+          const panRangePx = Math.max(190, window.innerWidth * 0.52);
+          mobilePanRef.current = THREE.MathUtils.clamp(down.startPan - dx / panRangePx, -1, 1);
         }
       }}
       onPointerUpCapture={() => {
+        pointerDownPosRef.current = null;
+      }}
+      onPointerCancelCapture={() => {
         pointerDownPosRef.current = null;
       }}
     >
@@ -1074,6 +1127,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
           isMobile={isMobile}
           isTouch={isTouch}
           prefersReducedMotion={prefersReducedMotion}
+          mobilePanRef={mobilePanRef}
         />
 
         <RoomEnvironment intensity={0.28} />
@@ -1328,7 +1382,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
             <Monitor className="w-3.5 h-3.5 text-[#4ade80]" />
             <span>
               {isMobile || isTouch || prefersReducedMotion
-                ? 'Tap monitor to open OS'
+                ? 'Swipe desk · Tap monitor'
                 : 'Hover or click monitor to open SAV-OS'}
             </span>
           </button>

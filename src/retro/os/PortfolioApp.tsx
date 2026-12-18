@@ -2,12 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, FileText, ChevronDown, ChevronRight } from 'lucide-react';
 import { profileData } from '../../data/profile';
 import { projectsData, ProjectCaseStudy } from '../../data/projects';
-import { MUSIC_PROJECT } from '../../data/music';
 import { experienceData } from '../../data/experience';
 import { educationData } from '../../data/education';
 import { skillsData } from '../../data/skills';
 import { soundEngine } from '../soundEngine';
-import { YouTubeProjectPlayer } from './YouTubeProjectPlayer';
 
 export type PortfolioRoute =
   | { view: 'home' }
@@ -283,19 +281,6 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
                         </button>
                       );
                     })}
-                    <button
-                      type="button"
-                      onClick={() => navigate({ view: 'project', id: MUSIC_PROJECT.id })}
-                      className={`os-touch-target block w-full text-left px-2 py-1 text-[11px] cursor-pointer transition-colors ${
-                        compactMobile ? '!w-auto rounded border border-[#e2e2e2]' : ''
-                      } ${
-                        route.view === 'project' && route.id === MUSIC_PROJECT.id
-                          ? 'font-semibold text-[#111111] underline underline-offset-4'
-                          : 'text-[#666666] hover:text-[#111111]'
-                      }`}
-                    >
-                      {MUSIC_PROJECT.index}. {MUSIC_PROJECT.sidebarLabel}
-                    </button>
                   </div>
                 )}
               </div>
@@ -439,13 +424,13 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
             <>
               <header className="space-y-2 border-b border-[#141414] pb-4">
                 <div className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#666666]">
-                  02 / Selected Production &amp; Creative Work ({projectsData.length + 1})
+                  02 / Selected Production &amp; Engineering Work ({projectsData.length})
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]">
                   Projects
                 </h2>
                 <p className="italic text-[17px] text-[#454545]">
-                  Sellofy.app AI communication SaaS, responsive business &amp; event websites, and music work.
+                  Sellofy.app AI communication SaaS and responsive business &amp; event websites.
                 </p>
               </header>
 
@@ -509,127 +494,6 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
                     </div>
                   </section>
                 ))}
-
-                {/* 03. Music Project Card */}
-                <section className="border border-[#d4d4d4] p-5 space-y-4 bg-[#ffffff]">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#ebebeb] pb-2.5">
-                    <span className="font-sans text-[11px] uppercase tracking-[0.16em] text-[#555555]">
-                      {MUSIC_PROJECT.index} &middot; {MUSIC_PROJECT.category}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate({ view: 'project', id: MUSIC_PROJECT.id })}
-                      className="os-touch-target font-sans text-[11px] uppercase tracking-[0.14em] font-semibold text-[#111111] underline underline-offset-4 hover:text-[#000080] cursor-pointer"
-                    >
-                      Open {MUSIC_PROJECT.title} &rarr;
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-[210px_1fr] gap-5 items-start">
-                    <figure className="space-y-1.5">
-                      <YouTubeProjectPlayer aspectClass="aspect-video" />
-                      <figcaption className="italic text-[11px] text-[#555555]">
-                        Figure {projectsData.length + 1}. {MUSIC_PROJECT.title} (YouTube).
-                      </figcaption>
-                    </figure>
-
-                    <div className="space-y-2.5">
-                      <h3 className="text-2xl font-normal text-[#111111]">
-                        <button
-                          type="button"
-                          onClick={() => navigate({ view: 'project', id: MUSIC_PROJECT.id })}
-                          className="text-left hover:underline cursor-pointer"
-                        >
-                          {MUSIC_PROJECT.title}
-                        </button>
-                      </h3>
-                      <div className="italic text-[14px] text-[#454545]">
-                        &ldquo;{MUSIC_PROJECT.creditRole}&rdquo; by {MUSIC_PROJECT.creditBy}
-                      </div>
-                      <p className="font-sans text-[13px] leading-[1.6] text-[#2b2b2b]">
-                        Vocal performance and additional keyboard programming by {MUSIC_PROJECT.creditBy}.
-                      </p>
-                      <div className="pt-1">
-                        <a
-                          href={MUSIC_PROJECT.youtubeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => soundEngine.playClick()}
-                          className="inline-flex items-center gap-1 font-sans text-[12px] text-[#000080] underline"
-                        >
-                          <span>Watch on YouTube</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </>
-          )}
-
-          {/* MUSIC PROJECT DETAIL PAGE */}
-          {route.view === 'project' && route.id === MUSIC_PROJECT.id && (
-            <>
-              <header className="space-y-2 border-b border-[#141414] pb-4">
-                <div className="flex items-center justify-between gap-4 font-sans text-[10px] uppercase tracking-[0.18em] text-[#666666]">
-                  <span className="min-w-0">
-                    Project {MUSIC_PROJECT.index} / {MUSIC_PROJECT.category}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate({ view: 'projects' })}
-                    className="whitespace-nowrap shrink-0 underline hover:text-[#111111] cursor-pointer"
-                  >
-                    &larr; All Projects
-                  </button>
-                </div>
-                <h2 className="text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]">
-                  {MUSIC_PROJECT.title}
-                </h2>
-                <p className="italic text-[17px] text-[#454545]">
-                  &ldquo;{MUSIC_PROJECT.creditRole}&rdquo; by {MUSIC_PROJECT.creditBy}
-                </p>
-              </header>
-
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_205px] gap-6 items-start">
-                <div className="space-y-4">
-                  <YouTubeProjectPlayer aspectClass="aspect-video" />
-                  <p className="font-sans text-[13.5px] leading-[1.68] text-[#222222]">
-                    Credit: &ldquo;{MUSIC_PROJECT.creditRole}&rdquo; by {MUSIC_PROJECT.creditBy}.
-                    Click the thumbnail above to stream directly in the window or open the track on YouTube.
-                  </p>
-                </div>
-
-                <aside className="border border-[#d4d4d4] bg-[#fafafa] p-4 space-y-4 font-sans text-[12px]">
-                  <div className="space-y-1">
-                    <div className="text-[10px] uppercase tracking-[0.16em] text-[#666666]">
-                      Credit
-                    </div>
-                    <div className="font-medium text-[#111111]">
-                      {MUSIC_PROJECT.creditRole}
-                    </div>
-                    <div className="text-[#454545]">by {MUSIC_PROJECT.creditBy}</div>
-                  </div>
-
-                  <hr className="border-[#e2e2e2]" />
-
-                  <div className="space-y-1.5">
-                    <div className="text-[10px] uppercase tracking-[0.16em] text-[#666666]">
-                      YouTube Link
-                    </div>
-                    <a
-                      href={MUSIC_PROJECT.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => soundEngine.playClick()}
-                      className="inline-flex items-center gap-1 font-medium text-[#000080] underline break-all"
-                    >
-                      <span>youtu.be/{MUSIC_PROJECT.youtubeId}</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
-                  </div>
-                </aside>
               </div>
             </>
           )}

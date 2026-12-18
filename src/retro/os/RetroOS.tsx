@@ -466,13 +466,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                   {MUSIC_PROJECT.title}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => openWindow('portfolio', { view: 'project', id: MUSIC_PROJECT.id })}
-                className="os-touch-target font-sans text-[11px] text-[#000080] underline cursor-pointer shrink-0"
-              >
-                Open in Portfolio &rarr;
-              </button>
+              <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-[#666666] shrink-0">
+                Music Folder
+              </span>
             </div>
 
             <YouTubeProjectPlayer
@@ -607,7 +603,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               onClick={() => openWindow('music')}
               className="os-touch-target w-full text-left px-3 py-1.5 hover:bg-[#000080] hover:text-white cursor-pointer"
             >
-              Music Project &amp; Audio
+              Music &mdash; {MUSIC_PROJECT.title}
             </button>
             {onToggleLamp && (
               <button
