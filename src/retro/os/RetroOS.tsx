@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Monitor, ExternalLink, Play, Square, Lightbulb } from 'lucide-react';
+import { Volume2, VolumeX, Monitor, ExternalLink, Lightbulb } from 'lucide-react';
 import { MUSIC_PROJECT } from '../../data/music';
 import { soundEngine } from '../soundEngine';
 import { PortfolioApp, PortfolioRoute } from './PortfolioApp';
@@ -73,8 +73,6 @@ export const RetroOS: React.FC<RetroOSProps> = ({
   const isCompact = mode === 'mobile';
   const [startOpen, setStartOpen] = useState(false);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
-  const [musicPlaying, setMusicPlaying] = useState(() => soundEngine.isMusicPlaying());
-  const [activeTrack, setActiveTrack] = useState(0);
   const [clockText, setClockText] = useState('');
   const [selectedIcon, setSelectedIcon] = useState<string | null>('portfolio');
   const zCounterRef = useRef(12);
@@ -100,9 +98,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
       isMaximized: false,
       z: 10,
       x: 130,
-      y: 36,
+      y: 52,
       w: 560,
-      h: 560,
+      h: 440,
     },
   }));
 
@@ -120,10 +118,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
   }, []);
 
   useEffect(() => {
-    return soundEngine.subscribe((nextMuted) => {
-      setMuted(nextMuted);
-      if (nextMuted) setMusicPlaying(false);
-    });
+    return soundEngine.subscribe(setMuted);
   }, []);
 
   const focusWindow = (id: WindowId) => {
@@ -164,10 +159,6 @@ export const RetroOS: React.FC<RetroOSProps> = ({
 
   const closeWindow = (id: WindowId) => {
     soundEngine.playClick();
-    if (id === 'music') {
-      soundEngine.stopMusic();
-      setMusicPlaying(false);
-    }
     setWindows((curr) => ({
       ...curr,
       [id]: { ...curr[id], isOpen: false, isMinimized: false },
@@ -220,20 +211,6 @@ export const RetroOS: React.FC<RetroOSProps> = ({
   const activeWindowId = (Object.values(windows) as WindowState[])
     .filter((w) => w.isOpen && !w.isMinimized)
     .sort((a, b) => b.z - a.z)[0]?.id;
-
-  const togglePlayMusic = () => {
-    soundEngine.playClick();
-    if (musicPlaying) {
-      soundEngine.stopMusic();
-      setMusicPlaying(false);
-    } else {
-      if (muted) {
-        soundEngine.setMuted(false);
-      }
-      soundEngine.startMusic(activeTrack);
-      setMusicPlaying(true);
-    }
-  };
 
   const renderWindowFrame = (
     win: WindowState,
@@ -471,12 +448,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               </span>
             </div>
 
-            <YouTubeProjectPlayer
-              onBeforePlay={() => {
-                soundEngine.stopMusic();
-                setMusicPlaying(false);
-              }}
-            />
+            <YouTubeProjectPlayer />
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-sans text-xs">
               <div className="text-[#222222]">
@@ -495,55 +467,6 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                 <span>Open on YouTube</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
-            </div>
-          </div>
-
-          {/* Synth & Desk Ambient Audio Bar */}
-          <div className="bg-[#001818] text-[#45f0df] p-3 border-2 border-inset border-[#808080] space-y-2 font-bios text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span>SYNTH.EXE // AMBIENT DESK AUDIO</span>
-              <span>{musicPlaying ? 'SYNTH PLAYING' : muted ? 'MUTED' : 'AMBIENT READY'}</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {['01. Late Night Desk', '02. 1999 Modem'].map((label, idx) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveTrack(idx);
-                      if (musicPlaying) soundEngine.startMusic(idx);
-                    }}
-                    className={`os-touch-target px-2 py-1 text-[11px] font-os text-[#111111] cursor-pointer ${
-                      activeTrack === idx ? 'win95-outset win95-pressed font-bold' : 'win95-outset'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1.5 font-os text-[#111111]">
-                <button
-                  type="button"
-                  onClick={togglePlayMusic}
-                  className="os-touch-target win95-outset px-3 py-1 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {musicPlaying ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                  <span>{musicPlaying ? 'Stop' : 'Play'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    soundEngine.toggleMute();
-                  }}
-                  className="os-touch-target win95-outset px-2.5 py-1 text-xs inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-                  <span>{muted ? 'Unmute' : 'Mute'}</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
