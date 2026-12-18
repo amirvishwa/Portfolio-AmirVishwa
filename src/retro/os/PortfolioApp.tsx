@@ -55,7 +55,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
     return (
       <div
         ref={scrollRef}
-        className="w-full h-full bg-white text-[#141414] font-editorial editorial-prose overflow-y-auto win95-scroll flex flex-col justify-between px-6 sm:px-10 py-8"
+        className="w-full h-full bg-white text-[#141414] font-editorial editorial-prose overflow-y-auto overflow-x-hidden win95-scroll flex flex-col justify-between px-5 sm:px-10 py-6 sm:py-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.16em] text-[#666666] border-b border-[#e5e5e5] pb-3 font-sans">
           <span>{profileData.location}</span>
@@ -73,7 +73,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
 
           <h1
             className="font-normal tracking-[-0.025em] leading-[0.98] text-[#111111]"
-            style={{ fontSize: compactMobile ? 'clamp(2.2rem, 9vw, 3.4rem)' : 'clamp(2.7rem, 4.4vw, 3.9rem)' }}
+            style={{ fontSize: compactMobile ? 'clamp(2.15rem, 9vw, 3.4rem)' : 'clamp(2.7rem, 4.4vw, 3.9rem)' }}
           >
             {profileData.name}
           </h1>
@@ -88,7 +88,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
 
           <nav
             aria-label="Portfolio sections"
-            className="pt-5 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-t border-[#d8d8d8]"
+            className="pt-5 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-7 gap-y-2 border-t border-[#d8d8d8]"
           >
             {(
               [
@@ -102,7 +102,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
                 key={item.label}
                 type="button"
                 onClick={() => navigate(item.target)}
-                className="os-touch-target font-sans text-[12px] uppercase tracking-[0.22em] font-medium text-[#141414] hover:text-[#000080] underline-offset-4 hover:underline transition-colors cursor-pointer px-1.5 py-1"
+                className="os-touch-target inline-flex items-center justify-center font-sans text-[12px] uppercase tracking-[0.2em] font-medium text-[#141414] hover:text-[#000080] underline-offset-4 hover:underline transition-colors cursor-pointer px-2 py-1"
               >
                 {item.label}
               </button>
@@ -118,7 +118,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => soundEngine.playClick()}
-            className="inline-flex items-center gap-1.5 text-[#141414] hover:underline uppercase tracking-[0.14em] text-[11px]"
+            className="os-touch-target inline-flex items-center justify-center gap-1.5 text-[#141414] hover:underline uppercase tracking-[0.14em] text-[11px] px-1"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Resume PDF</span>
@@ -134,7 +134,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({
   return (
     <div
       ref={scrollRef}
-      className="w-full h-full bg-white text-[#141414] font-editorial editorial-prose overflow-y-auto win95-scroll"
+      className="w-full h-full bg-white text-[#141414] font-editorial editorial-prose overflow-y-auto overflow-x-hidden win95-scroll"
     >
       <div
         className={

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { RetroOS } from './os/RetroOS';
@@ -119,14 +119,22 @@ function drawWin95Bevel(
   ctx.fillRect(x + w - 4, y + 2, 2, h - 4);
 }
 
+const STATIC_PREVIEW_SCALE = 2;
+
 function drawStaticOsPreviewCanvas(
   canvas: HTMLCanvasElement,
   portraitImg: HTMLImageElement | null
 ) {
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = OS_PIXEL_WIDTH;
+  const H = OS_PIXEL_HEIGHT;
+  const scale = canvas.width / W;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+
+  ctx.save();
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   // 1. Classic Win95 Teal Desktop
   ctx.fillStyle = '#008080';
@@ -358,23 +366,24 @@ function drawStaticOsPreviewCanvas(
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.055)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.032)';
   for (let y = 0; y < H; y += 3) {
     ctx.fillRect(0, y, W, 1);
   }
 
   const sheen = ctx.createLinearGradient(0, 0, W * 0.7, H * 0.5);
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-  sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.015)');
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.065)');
+  sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.01)');
   sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, W, H);
+  ctx.restore();
 }
 
 /**
  * Glowing CRT phosphor surface, adaptive RectAreaLight spill, subtle reflection/scanline
  * glass shader feel, and edge-to-edge Windows-95 OS plane fitted inside the CRT bezel.
- * On mobile/iOS WebKit, renders a sharp static OS preview CanvasTexture on the 3D CRT glass
+ * On mobile/iOS WebKit, renders a sharp 2x static OS preview CanvasTexture on the 3D CRT glass
  * instead of CSS-transformed <Html> (avoiding iOS WebKit matrix3d projection glitches).
  */
 export const CrtStandbyScreen: React.FC<CrtStandbyScreenProps> = ({
@@ -391,6 +400,7 @@ export const CrtStandbyScreen: React.FC<CrtStandbyScreenProps> = ({
   onMonitorHoverChange,
   shouldIgnoreClick,
 }) => {
+  const { gl } = useThree();
   const [hovered, setHovered] = useState(false);
   const screenLightRef = useRef<THREE.RectAreaLight>(null);
   const screenSpillLightRef = useRef<THREE.PointLight>(null);
@@ -485,21 +495,25 @@ export const CrtStandbyScreen: React.FC<CrtStandbyScreenProps> = ({
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     return tex;
-  }, []);
+  }, [gl]);
 
   const staticPreviewTexture = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = OS_PIXEL_WIDTH;
-    canvas.height = OS_PIXEL_HEIGHT;
+    canvas.width = OS_PIXEL_WIDTH * STATIC_PREVIEW_SCALE; // 1888px wide
+    canvas.height = OS_PIXEL_HEIGHT * STATIC_PREVIEW_SCALE; // 1640px tall
     drawStaticOsPreviewCanvas(canvas, null);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = gl.capabilities.getMaxAnisotropy();
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.needsUpdate = true;
     return tex;
-  }, []);
+  }, [gl]);
 
   // Load portrait photo onto static CRT preview texture when available
   useEffect(() => {
@@ -541,13 +555,13 @@ export const CrtStandbyScreen: React.FC<CrtStandbyScreenProps> = ({
           map={activeMap}
           emissiveMap={activeMap}
           emissive={useStaticPreview ? '#ffffff' : '#7ae0e0'}
-          emissiveIntensity={useStaticPreview ? (lampOn ? 0.44 : 0.72) : 0.85}
-          color={useStaticPreview ? '#f2f2f2' : '#0a3838'}
-          roughness={useStaticPreview ? 0.48 : 0.54}
+          emissiveIntensity={useStaticPreview ? (lampOn ? 0.56 : 0.80) : 0.85}
+          color={useStaticPreview ? '#ffffff' : '#0a3838'}
+          roughness={useStaticPreview ? 0.36 : 0.54}
           metalness={0}
-          clearcoat={0.42}
-          clearcoatRoughness={0.32}
-          reflectivity={0.42}
+          clearcoat={0.36}
+          clearcoatRoughness={0.3}
+          reflectivity={0.38}
         />
       </mesh>
 

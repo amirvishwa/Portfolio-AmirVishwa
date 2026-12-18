@@ -100,6 +100,13 @@
   border-bottom: 2px solid #404040;
 }
 
+@media (max-width: 639px) {
+  .win95-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+}
+
 /* Editorial Typography Rules inside Portfolio Window */
 .editorial-prose h1,
 .editorial-prose h2,
@@ -116,13 +123,13 @@
 @media (pointer: coarse) {
   .os-touch-target {
     position: relative;
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .os-touch-target::after {
     content: '';
     position: absolute;
-    inset: -4px;
+    inset: -2px;
   }
 }
 

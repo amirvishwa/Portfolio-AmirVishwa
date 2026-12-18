@@ -222,10 +222,10 @@ export const RetroOS: React.FC<RetroOSProps> = ({
 
     const style: React.CSSProperties = maximized
       ? {
-          left: isCompact ? 0 : 4,
-          top: isCompact ? 0 : 4,
-          right: isCompact ? 0 : 4,
-          bottom: isCompact ? 48 : 38,
+          left: isCompact ? 6 : 4,
+          top: isCompact ? 6 : 4,
+          right: isCompact ? 6 : 4,
+          bottom: isCompact ? 56 : 38,
           zIndex: win.z,
         }
       : {
@@ -263,7 +263,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               type="button"
               aria-label={`Minimise ${win.title}`}
               onClick={() => toggleMinimize(win.id)}
-              className="os-touch-target win95-outset w-8 h-7 sm:w-5 sm:h-5 flex items-center justify-center font-os text-[13px] font-bold leading-none cursor-pointer"
+              className={`os-touch-target win95-outset flex items-center justify-center font-os text-[13px] font-bold leading-none cursor-pointer ${
+                isCompact ? 'w-11 h-11' : 'w-5 h-5'
+              }`}
             >
               _
             </button>
@@ -281,7 +283,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               type="button"
               aria-label={`Close ${win.title}`}
               onClick={() => closeWindow(win.id)}
-              className="os-touch-target win95-outset w-8 h-7 sm:w-5 sm:h-5 flex items-center justify-center font-os text-[13px] font-bold leading-none cursor-pointer"
+              className={`os-touch-target win95-outset flex items-center justify-center font-os text-[13px] font-bold leading-none cursor-pointer ${
+                isCompact ? 'w-11 h-11' : 'w-5 h-5'
+              }`}
             >
               &times;
             </button>
@@ -290,58 +294,33 @@ export const RetroOS: React.FC<RetroOSProps> = ({
 
         {/* Window Menu Strip (for Portfolio) */}
         {win.id === 'portfolio' && (
-          <div className="flex items-center justify-between px-2 py-0.5 bg-[#c0c0c0] border-b border-[#808080] font-os text-[12px] text-[#111111]">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onPortfolioNavigate({ view: 'home' });
-                }}
-                className="hover:underline cursor-pointer"
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onPortfolioNavigate({ view: 'about' });
-                }}
-                className="hover:underline cursor-pointer"
-              >
-                About
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onPortfolioNavigate({ view: 'experience' });
-                }}
-                className="hover:underline cursor-pointer"
-              >
-                Experience
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onPortfolioNavigate({ view: 'projects' });
-                }}
-                className="hover:underline cursor-pointer"
-              >
-                Projects
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onPortfolioNavigate({ view: 'contact' });
-                }}
-                className="hover:underline cursor-pointer"
-              >
-                Contact
-              </button>
+          <div className="flex items-center justify-between px-1.5 sm:px-2 py-0.5 bg-[#c0c0c0] border-b border-[#808080] font-os text-[12px] text-[#111111]">
+            <div className={`flex items-center ${isCompact ? 'w-full justify-between' : 'gap-3'}`}>
+              {(
+                [
+                  { label: 'Home', view: 'home' },
+                  { label: 'About', view: 'about' },
+                  { label: 'Experience', view: 'experience' },
+                  { label: 'Projects', view: 'projects' },
+                  { label: 'Contact', view: 'contact' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.view}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onPortfolioNavigate({ view: item.view });
+                  }}
+                  className={
+                    isCompact
+                      ? 'os-touch-target min-h-[44px] !min-w-0 px-1.5 inline-flex items-center justify-center text-[12px] hover:underline cursor-pointer whitespace-nowrap'
+                      : 'hover:underline cursor-pointer'
+                  }
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
             <span className="hidden sm:inline text-[11px] text-[#404040]">
               C:\AMIR\PORTFOLIO.HTM
@@ -368,7 +347,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
       {/* Left Pixel Desktop Icon Column */}
       <nav
         aria-label="Desktop icons"
-        className="absolute top-4 left-3 z-[2] flex flex-col gap-4 w-20"
+        className={`absolute top-4 left-3.5 z-[2] grid grid-cols-1 w-20 ${
+          isCompact ? 'gap-3.5' : 'gap-4'
+        }`}
       >
         <button
           type="button"
@@ -376,7 +357,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
             e.stopPropagation();
             openWindow('portfolio', { view: 'home' });
           }}
-          className={`os-touch-target group flex flex-col items-center gap-1 p-1.5 cursor-pointer text-center ${
+          className={`os-touch-target group flex flex-col items-center justify-center gap-1.5 p-2 cursor-pointer text-center ${
+            isCompact ? 'min-h-[72px]' : ''
+          } ${
             selectedIcon === 'portfolio' ? 'bg-[#000080]/55 outline-1 outline-dotted outline-white' : ''
           }`}
         >
@@ -392,7 +375,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
             e.stopPropagation();
             openWindow('portfolio', { view: 'projects' });
           }}
-          className={`os-touch-target group flex flex-col items-center gap-1 p-1.5 cursor-pointer text-center ${
+          className={`os-touch-target group flex flex-col items-center justify-center gap-1.5 p-2 cursor-pointer text-center ${
+            isCompact ? 'min-h-[72px]' : ''
+          } ${
             selectedIcon === 'projects' ? 'bg-[#000080]/55 outline-1 outline-dotted outline-white' : ''
           }`}
         >
@@ -408,7 +393,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
             e.stopPropagation();
             openWindow('music');
           }}
-          className={`os-touch-target group flex flex-col items-center gap-1 p-1.5 cursor-pointer text-center ${
+          className={`os-touch-target group flex flex-col items-center justify-center gap-1.5 p-2 cursor-pointer text-center ${
+            isCompact ? 'min-h-[72px]' : ''
+          } ${
             selectedIcon === 'music' ? 'bg-[#000080]/55 outline-1 outline-dotted outline-white' : ''
           }`}
         >
@@ -477,7 +464,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
         <div
           onClick={(e) => e.stopPropagation()}
           className="win95-outset absolute left-1 w-60 z-[900] flex"
-          style={{ bottom: isCompact ? 50 : 36 }}
+          style={{ bottom: isCompact ? 54 : 36 }}
         >
           <div className="w-7 bg-[#000080] text-[#c0c0c0] flex items-end justify-center pb-2">
             <span className="font-os text-xs font-bold tracking-widest -rotate-90 origin-center whitespace-nowrap">
@@ -564,8 +551,8 @@ export const RetroOS: React.FC<RetroOSProps> = ({
       {/* Bottom Windows-95 Taskbar */}
       <footer
         aria-label="OS Taskbar"
-        className={`win95-outset absolute bottom-0 left-0 right-0 z-[800] flex items-center justify-between gap-2 px-1.5 ${
-          isCompact ? 'h-[48px]' : 'h-[34px]'
+        className={`win95-outset absolute bottom-0 left-0 right-0 z-[800] flex items-center justify-between gap-1.5 px-1.5 ${
+          isCompact ? 'h-[52px]' : 'h-[34px]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -576,9 +563,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               soundEngine.playClick();
               setStartOpen((o) => !o);
             }}
-            className={`os-touch-target win95-outset px-2.5 py-0.5 inline-flex items-center gap-1.5 font-os text-[13px] font-bold shrink-0 cursor-pointer ${
-              startOpen ? 'win95-pressed' : ''
-            }`}
+            className={`os-touch-target win95-outset px-2.5 inline-flex items-center gap-1.5 font-os text-[13px] font-bold shrink-0 cursor-pointer ${
+              isCompact ? 'h-[44px]' : 'py-0.5'
+            } ${startOpen ? 'win95-pressed' : ''}`}
           >
             <span className="grid grid-cols-2 gap-[1px] w-3 h-3 shrink-0" aria-hidden="true">
               <span className="bg-[#d93829]" />
@@ -589,14 +576,15 @@ export const RetroOS: React.FC<RetroOSProps> = ({
             <span>Start</span>
           </button>
 
-          <div className="w-[2px] h-5 border-l border-[#808080] border-r border-white mx-0.5" />
+          <div className="w-[2px] h-5 border-l border-[#808080] border-r border-white mx-0.5 shrink-0" />
 
           {/* Open Window Buttons */}
-          <div className="flex items-center gap-1 min-w-0 overflow-x-auto">
+          <div className="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto">
             {(Object.values(windows) as WindowState[])
               .filter((w) => w.isOpen)
               .map((w) => {
                 const isActive = activeWindowId === w.id && !w.isMinimized;
+                const shortTitle = w.id === 'portfolio' ? 'Portfolio' : 'Music';
                 return (
                   <button
                     key={w.id}
@@ -609,11 +597,11 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                         focusWindow(w.id);
                       }
                     }}
-                    className={`os-touch-target win95-outset px-2.5 py-0.5 font-os text-[12px] truncate max-w-[190px] cursor-pointer ${
-                      isActive ? 'win95-pressed font-bold bg-[#dfdfdf]' : ''
-                    }`}
+                    className={`os-touch-target win95-outset px-2.5 font-os text-[12px] truncate cursor-pointer ${
+                      isCompact ? 'h-[44px] max-w-[130px]' : 'py-0.5 max-w-[190px]'
+                    } ${isActive ? 'win95-pressed font-bold bg-[#dfdfdf]' : ''}`}
                   >
-                    {w.title}
+                    {isCompact ? shortTitle : w.title}
                   </button>
                 );
               })}
@@ -621,7 +609,11 @@ export const RetroOS: React.FC<RetroOSProps> = ({
         </div>
 
         {/* System Tray: Optional Desk Return + Lamp Toggle + Mute Toggle + Live Clock */}
-        <div className="win95-inset px-2 py-0.5 h-[38px] sm:h-[24px] flex items-center gap-1.5 bg-[#c0c0c0] shrink-0">
+        <div
+          className={`win95-inset px-1.5 sm:px-2 flex items-center gap-0.5 sm:gap-1.5 bg-[#c0c0c0] shrink-0 ${
+            isCompact ? 'h-[44px]' : 'h-[24px] py-0.5'
+          }`}
+        >
           {onExitToDesk && mode !== 'crt' && (
             <button
               type="button"
@@ -630,9 +622,9 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                 soundEngine.playClick();
                 onExitToDesk();
               }}
-              className="os-touch-target inline-flex items-center gap-1 font-os text-[11px] px-1.5 text-[#000080] font-bold cursor-pointer"
+              className="os-touch-target inline-flex items-center justify-center gap-1 font-os text-[12px] px-2 text-[#000080] font-bold cursor-pointer min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0"
             >
-              <Monitor className="w-3.5 h-3.5" />
+              <Monitor className="w-3.5 h-3.5 shrink-0" />
               <span>Desk</span>
             </button>
           )}
@@ -646,7 +638,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                 soundEngine.playClick();
                 onToggleLamp();
               }}
-              className={`os-touch-target inline-flex items-center justify-center p-0.5 cursor-pointer ${
+              className={`os-touch-target inline-flex items-center justify-center cursor-pointer min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-0.5 ${
                 lampOn ? 'text-[#b45309] hover:text-[#92400e]' : 'text-[#555555] hover:text-[#000080]'
               }`}
             >
@@ -660,13 +652,15 @@ export const RetroOS: React.FC<RetroOSProps> = ({
               soundEngine.toggleMute();
               if (!soundEngine.isMuted()) soundEngine.playClick();
             }}
-            className="os-touch-target inline-flex items-center justify-center p-0.5 text-[#111111] hover:text-[#000080] cursor-pointer"
+            className="os-touch-target inline-flex items-center justify-center text-[#111111] hover:text-[#000080] cursor-pointer min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-0.5"
           >
             {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>
-          <time className="font-os text-[12px] text-[#111111] whitespace-nowrap">
-            {clockText || '12:00 PM'}
-          </time>
+          {!isCompact && (
+            <time className="font-os text-[12px] text-[#111111] whitespace-nowrap">
+              {clockText || '12:00 PM'}
+            </time>
+          )}
         </div>
       </footer>
     </div>

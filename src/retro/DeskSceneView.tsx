@@ -1249,7 +1249,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     >
       <Canvas
         shadows="soft"
-        dpr={useMobileOverlay ? [1, 1.25] : [1, 1.75]}
+        dpr={useMobileOverlay ? [1, 2] : [1, 1.75]}
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
@@ -1521,8 +1521,11 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
           data-mobile-phase={mobilePhase}
           className="fixed inset-0 z-30 bg-[#008080]"
           style={{
-            opacity: overlayOpaque ? 1 : 0,
-            transform: prefersReducedMotion || overlayOpaque ? 'scale(1)' : 'scale(0.96)',
+            opacity: overlayOpaque || mobilePhase === 'open' ? 1 : 0,
+            transform:
+              prefersReducedMotion || overlayOpaque || mobilePhase === 'open'
+                ? 'scale(1)'
+                : 'scale(0.96)',
             transition: prefersReducedMotion
               ? 'opacity 200ms ease-out'
               : 'opacity 300ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -1545,25 +1548,25 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         </div>
       )}
 
-      {/* Subtle Bottom Cue in Desk View (Desktop keeps SAV-OS hint; mobile keeps only Lamp, Mute, 2D Mode) */}
+      {/* Subtle Bottom Cue in Desk View (Desktop keeps SAV-OS hint; mobile keeps 'Tap monitor to open' + Lamp + Mute + 2D) */}
       {booted && !isZoomed && (!useMobileOverlay || mobilePhase === 'desk') && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap max-w-[calc(100vw-1.25rem)]"
+          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap max-w-[calc(100vw-1rem)]"
           style={{ bottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))' }}
         >
-          {!useMobileOverlay && !isTouch && (
-            <>
-              <button
-                type="button"
-                onClick={() => enterZoom(false)}
-                className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#4ade80] cursor-pointer px-1"
-              >
-                <Monitor className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
-                <span>Hover or click monitor to open SAV-OS</span>
-              </button>
-              <span className="text-white/25">|</span>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => enterZoom(false)}
+            className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#4ade80] cursor-pointer px-1"
+          >
+            <Monitor className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+            <span>
+              {useMobileOverlay || isTouch
+                ? 'Tap monitor to open'
+                : 'Hover or click monitor to open SAV-OS'}
+            </span>
+          </button>
+          <span className="text-white/25">|</span>
           <button
             type="button"
             aria-label={lampOn ? 'Turn desk lamp off' : 'Turn desk lamp on'}
@@ -1597,7 +1600,8 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
                 }}
                 className="os-touch-target hover:text-white cursor-pointer px-1"
               >
-                2D Mode
+                <span className="sm:hidden">2D</span>
+                <span className="hidden sm:inline">2D Mode</span>
               </button>
             </>
           )}
