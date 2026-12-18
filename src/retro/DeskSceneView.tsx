@@ -679,6 +679,14 @@ const SceneLightingRig: React.FC<{ lampOn: boolean }> = ({ lampOn }) => {
   );
 };
 
+type MobileOverlayPhase =
+  | 'desk'
+  | 'dollying-in'
+  | 'fading-in'
+  | 'open'
+  | 'fading-out'
+  | 'dollying-out';
+
 interface CameraRigProps {
   isZoomed: boolean;
   isMobile: boolean;
@@ -686,10 +694,11 @@ interface CameraRigProps {
   useMobileOverlay: boolean;
   prefersReducedMotion: boolean;
   mobilePanRef: React.MutableRefObject<number>;
+  onDollyComplete?: (zoomedTarget: boolean) => void;
 }
 
 const DOLLY_DURATION_SEC = 1.25;
-const MOBILE_DOLLY_DURATION_SEC = 0.72;
+const MOBILE_DOLLY_DURATION_SEC = 1.15;
 const DOLLY_ARC_OFFSET = new THREE.Vector3(0.032, 0.04, 0);
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
 const AXIS_X = new THREE.Vector3(1, 0, 0);
@@ -705,6 +714,7 @@ const CameraRig: React.FC<CameraRigProps> = ({
   useMobileOverlay,
   prefersReducedMotion,
   mobilePanRef,
+  onDollyComplete,
 }) => {
   const { camera, size } = useThree();
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -715,10 +725,14 @@ const CameraRig: React.FC<CameraRigProps> = ({
   const currentTargetRef = useRef(DESK_CAM_TARGET.clone());
   const prevZoomedRef = useRef(isZoomed);
   const initializedRef = useRef(false);
+  const onDollyCompleteRef = useRef(onDollyComplete);
+  onDollyCompleteRef.current = onDollyComplete;
   const transitionRef = useRef({
     active: false,
     elapsed: 0,
     duration: DOLLY_DURATION_SEC,
+    targetZoomed: isZoomed,
+    notified: false,
     fromPos: DESK_CAM_POS.clone(),
     fromTarget: DESK_CAM_TARGET.clone(),
   });
@@ -840,6 +854,8 @@ const CameraRig: React.FC<CameraRigProps> = ({
           : useMobileOverlay
             ? MOBILE_DOLLY_DURATION_SEC
             : DOLLY_DURATION_SEC,
+        targetZoomed: isZoomed,
+        notified: false,
         fromPos: currentPosRef.current.clone(),
         fromTarget: currentTargetRef.current.clone(),
       };
@@ -850,6 +866,10 @@ const CameraRig: React.FC<CameraRigProps> = ({
     if (!initializedRef.current || prefersReducedMotion) {
       currentPosRef.current.copy(desiredPos);
       currentTargetRef.current.copy(desiredTarget);
+      if (transitionRef.current.active && !transitionRef.current.notified) {
+        transitionRef.current.notified = true;
+        onDollyCompleteRef.current?.(transitionRef.current.targetZoomed);
+      }
       transitionRef.current.active = false;
       initializedRef.current = true;
     } else if (transitionRef.current.active) {
@@ -863,6 +883,13 @@ const CameraRig: React.FC<CameraRigProps> = ({
         .lerpVectors(tr.fromPos, desiredPos, eased)
         .addScaledVector(DOLLY_ARC_OFFSET, arcWeight);
       currentTargetRef.current.lerpVectors(tr.fromTarget, desiredTarget, eased);
+
+      // Cross-fade into OS cleanly right as dolly reaches final settle (92%), or complete dolly-out at 100%
+      const triggerT = tr.targetZoomed ? 0.92 : 1;
+      if (rawT >= triggerT && !tr.notified) {
+        tr.notified = true;
+        onDollyCompleteRef.current?.(tr.targetZoomed);
+      }
 
       if (rawT >= 1) {
         tr.active = false;
@@ -895,7 +922,12 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   const { isMobile, isTouch, isIOS, prefersReducedMotion } = useDevice();
   const useMobileOverlay = isMobile || isIOS;
   const [isZoomed, setIsZoomed] = useState(initialZoom);
-  const [mobileOverlayOpen, setMobileOverlayOpen] = useState(initialZoom);
+  const [mobilePhase, setMobilePhase] = useState<MobileOverlayPhase>(
+    initialZoom ? 'open' : 'desk'
+  );
+  const mobilePhaseRef = useRef<MobileOverlayPhase>(mobilePhase);
+  mobilePhaseRef.current = mobilePhase;
+  const [overlayOpaque, setOverlayOpaque] = useState(initialZoom);
   const [portfolioRoute, setPortfolioRoute] = useState<PortfolioRoute>(initialPortfolioRoute);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
   const [lampOn, setLampOn] = useState(true);
@@ -911,7 +943,8 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   } | null>(null);
   const mobilePanRef = useRef(0);
   const wasDraggingRef = useRef(false);
-  const mobileOverlayTimerRef = useRef<number | null>(null);
+  const mobilePhaseTimerRef = useRef<number | null>(null);
+  const mobileFadeRafRef = useRef<number | null>(null);
   const autoZoomInTimerRef = useRef<number | null>(null);
   const autoZoomOutTimerRef = useRef<number | null>(null);
   const manualExitLockRef = useRef(false);
@@ -919,6 +952,8 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   const zoomEnteredAtRef = useRef(0);
   const hoverReadyAtRef = useRef(0);
 
+  const isMobileTransitioning =
+    useMobileOverlay && mobilePhase !== 'desk' && mobilePhase !== 'open';
   const hoverAutoZoomEnabled = booted && !useMobileOverlay && !isTouch && !prefersReducedMotion;
 
   useEffect(() => {
@@ -942,12 +977,21 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     }
   };
 
+  const clearMobileAnimTimers = () => {
+    if (mobilePhaseTimerRef.current !== null) {
+      window.clearTimeout(mobilePhaseTimerRef.current);
+      mobilePhaseTimerRef.current = null;
+    }
+    if (mobileFadeRafRef.current !== null) {
+      window.cancelAnimationFrame(mobileFadeRafRef.current);
+      mobileFadeRafRef.current = null;
+    }
+  };
+
   useEffect(() => {
     return () => {
       clearHoverTimers();
-      if (mobileOverlayTimerRef.current !== null) {
-        window.clearTimeout(mobileOverlayTimerRef.current);
-      }
+      clearMobileAnimTimers();
     };
   }, []);
 
@@ -976,14 +1020,43 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booted, isZoomed]);
+  }, [booted, isZoomed, mobilePhase]);
+
+  const startMobileFadeIn = () => {
+    clearMobileAnimTimers();
+    setOverlayOpaque(false);
+    setMobilePhase('fading-in');
+
+    // Two-frame rAF ensures opacity:0/scale(0.96) paints cleanly before transitioning to opacity:1/scale(1)
+    mobileFadeRafRef.current = window.requestAnimationFrame(() => {
+      mobileFadeRafRef.current = window.requestAnimationFrame(() => {
+        setOverlayOpaque(true);
+      });
+    });
+
+    const fadeMs = prefersReducedMotion ? 190 : 340;
+    mobilePhaseTimerRef.current = window.setTimeout(() => {
+      mobilePhaseTimerRef.current = null;
+      setMobilePhase('open');
+    }, fadeMs);
+  };
+
+  const handleMobileDollyComplete = (zoomedTarget: boolean) => {
+    if (!useMobileOverlay || prefersReducedMotion) return;
+    if (zoomedTarget && mobilePhaseRef.current === 'dollying-in') {
+      startMobileFadeIn();
+    } else if (!zoomedTarget && mobilePhaseRef.current === 'dollying-out') {
+      clearMobileAnimTimers();
+      setMobilePhase('desk');
+    }
+  };
 
   const enterZoom = (fromHover = false) => {
-    clearHoverTimers();
-    if (mobileOverlayTimerRef.current !== null) {
-      window.clearTimeout(mobileOverlayTimerRef.current);
-      mobileOverlayTimerRef.current = null;
+    if (isMobileTransitioning || (useMobileOverlay && mobilePhase !== 'desk')) {
+      return;
     }
+    clearHoverTimers();
+    clearMobileAnimTimers();
     manualExitLockRef.current = false;
     mobilePanRef.current = 0;
     zoomEnteredAtRef.current = performance.now();
@@ -992,25 +1065,52 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
       soundEngine.playClick();
       soundEngine.startAmbient();
     }
-    setIsZoomed(true);
+
     if (useMobileOverlay) {
-      const delay = prefersReducedMotion ? 0 : 520;
-      mobileOverlayTimerRef.current = window.setTimeout(() => {
-        mobileOverlayTimerRef.current = null;
-        setMobileOverlayOpen(true);
-      }, delay);
+      if (prefersReducedMotion) {
+        setIsZoomed(true);
+        startMobileFadeIn();
+      } else {
+        setOverlayOpaque(false);
+        setMobilePhase('dollying-in');
+        setIsZoomed(true);
+      }
+      return;
     }
+
+    setIsZoomed(true);
   };
 
   const exitZoom = () => {
+    if (isMobileTransitioning || (useMobileOverlay && mobilePhase !== 'open')) {
+      return;
+    }
     soundEngine.playClick();
     clearHoverTimers();
-    if (mobileOverlayTimerRef.current !== null) {
-      window.clearTimeout(mobileOverlayTimerRef.current);
-      mobileOverlayTimerRef.current = null;
-    }
+    clearMobileAnimTimers();
     manualExitLockRef.current = true;
-    setMobileOverlayOpen(false);
+
+    if (useMobileOverlay) {
+      setOverlayOpaque(false);
+      setMobilePhase('fading-out');
+
+      if (prefersReducedMotion) {
+        mobilePhaseTimerRef.current = window.setTimeout(() => {
+          mobilePhaseTimerRef.current = null;
+          setIsZoomed(false);
+          setMobilePhase('desk');
+        }, 200);
+      } else {
+        // Cross-fade OS out while starting smooth reverse dolly back out to desk
+        mobilePhaseTimerRef.current = window.setTimeout(() => {
+          mobilePhaseTimerRef.current = null;
+          setMobilePhase('dollying-out');
+          setIsZoomed(false);
+        }, 260);
+      }
+      return;
+    }
+
     setIsZoomed(false);
   };
 
@@ -1105,11 +1205,17 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     };
   }, [hoverAutoZoomEnabled, isZoomed]);
 
+  const showMobileOverlay =
+    booted &&
+    useMobileOverlay &&
+    (mobilePhase === 'fading-in' || mobilePhase === 'open' || mobilePhase === 'fading-out');
+
   return (
     <div
       className="relative w-screen h-[100dvh] bg-[#15110d] overflow-hidden"
       style={{ touchAction: booted && useMobileOverlay && !isZoomed ? 'none' : undefined }}
       onPointerDownCapture={(e) => {
+        if (isMobileTransitioning) return;
         const targetEl = e.target instanceof Element ? e.target : null;
         pointerDownPosRef.current = {
           pointerId: e.pointerId,
@@ -1121,6 +1227,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         wasDraggingRef.current = false;
       }}
       onPointerMoveCapture={(e) => {
+        if (isMobileTransitioning) return;
         const down = pointerDownPosRef.current;
         if (!down || down.pointerId !== e.pointerId) return;
         const dx = e.clientX - down.x;
@@ -1128,7 +1235,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         if (Math.hypot(dx, dy) > 6) {
           wasDraggingRef.current = true;
         }
-        if (booted && useMobileOverlay && !isZoomed && !down.startedOnButton) {
+        if (booted && useMobileOverlay && mobilePhase === 'desk' && !down.startedOnButton) {
           const panRangePx = Math.max(190, window.innerWidth * 0.52);
           mobilePanRef.current = THREE.MathUtils.clamp(down.startPan - dx / panRangePx, -1, 1);
         }
@@ -1142,7 +1249,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     >
       <Canvas
         shadows="soft"
-        dpr={[1, 1.75]}
+        dpr={useMobileOverlay ? [1, 1.25] : [1, 1.75]}
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
@@ -1152,7 +1259,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         }}
         camera={{ position: [0.03, 1.31, 1.33], fov: 38.5, near: 0.05, far: 25 }}
         onPointerMissed={(event) => {
-          if (!isZoomed || wasDraggingRef.current) return;
+          if (useMobileOverlay || !isZoomed || wasDraggingRef.current) return;
           const target = event?.target;
           if (target instanceof Element && target.closest('[data-crt-os-root="true"]')) return;
           exitZoom();
@@ -1167,6 +1274,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
           useMobileOverlay={useMobileOverlay}
           prefersReducedMotion={prefersReducedMotion}
           mobilePanRef={mobilePanRef}
+          onDollyComplete={handleMobileDollyComplete}
         />
 
         <RoomEnvironment intensity={0.28} />
@@ -1388,19 +1496,38 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
           />
         </group>
 
-        <PostEffects
-          vignette={0.25}
-          grain={0.03}
-          animateGrain={!prefersReducedMotion}
-        />
+        {!useMobileOverlay && (
+          <PostEffects
+            vignette={0.25}
+            grain={0.03}
+            animateGrain={!prefersReducedMotion}
+          />
+        )}
       </Canvas>
 
-      {/* Mobile / iOS Full-Screen 2D OS Overlay (opens cleanly after monitor dolly completes) */}
-      {booted && useMobileOverlay && mobileOverlayOpen && (
+      {/* Input lock shield during mobile dolly / cross-fade to prevent double-tap glitches */}
+      {isMobileTransitioning && (
+        <div
+          aria-hidden="true"
+          data-mobile-transition-lock="true"
+          className="fixed inset-0 z-40 cursor-wait"
+        />
+      )}
+
+      {/* Mobile / iOS Full-Screen 2D OS Overlay (cross-fades & scales gently after monitor dolly) */}
+      {showMobileOverlay && (
         <div
           data-mobile-os-overlay="true"
-          className="fixed inset-0 z-30 bg-[#008080] transition-opacity duration-250"
+          data-mobile-phase={mobilePhase}
+          className="fixed inset-0 z-30 bg-[#008080]"
           style={{
+            opacity: overlayOpaque ? 1 : 0,
+            transform: prefersReducedMotion || overlayOpaque ? 'scale(1)' : 'scale(0.96)',
+            transition: prefersReducedMotion
+              ? 'opacity 200ms ease-out'
+              : 'opacity 300ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+            willChange: 'opacity, transform',
+            pointerEvents: mobilePhase === 'open' ? 'auto' : 'none',
             paddingTop: 'env(safe-area-inset-top, 0px)',
             paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             paddingLeft: 'env(safe-area-inset-left, 0px)',
@@ -1418,31 +1545,31 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         </div>
       )}
 
-      {/* Subtle Bottom Cue in Desk View */}
-      {booted && !isZoomed && (
+      {/* Subtle Bottom Cue in Desk View (Desktop keeps SAV-OS hint; mobile keeps only Lamp, Mute, 2D Mode) */}
+      {booted && !isZoomed && (!useMobileOverlay || mobilePhase === 'desk') && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap max-w-[calc(100vw-1.25rem)]"
+          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap max-w-[calc(100vw-1.25rem)]"
           style={{ bottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))' }}
         >
-          <button
-            type="button"
-            onClick={() => enterZoom(false)}
-            className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#4ade80] cursor-pointer px-1"
-          >
-            <Monitor className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
-            <span>
-              {useMobileOverlay || isTouch || prefersReducedMotion
-                ? 'Swipe · Tap monitor'
-                : 'Hover or click monitor to open SAV-OS'}
-            </span>
-          </button>
-          <span className="text-white/25">|</span>
+          {!useMobileOverlay && !isTouch && (
+            <>
+              <button
+                type="button"
+                onClick={() => enterZoom(false)}
+                className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#4ade80] cursor-pointer px-1"
+              >
+                <Monitor className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                <span>Hover or click monitor to open SAV-OS</span>
+              </button>
+              <span className="text-white/25">|</span>
+            </>
+          )}
           <button
             type="button"
             aria-label={lampOn ? 'Turn desk lamp off' : 'Turn desk lamp on'}
             aria-pressed={lampOn}
             onClick={toggleLamp}
-            className="os-touch-target inline-flex items-center gap-1 hover:text-[#facc15] cursor-pointer px-1"
+            className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#facc15] cursor-pointer px-1"
           >
             <Lightbulb className={`w-3.5 h-3.5 ${lampOn ? 'text-[#facc15]' : 'text-[#9ca3af]'}`} />
             <span className="hidden sm:inline">{lampOn ? 'Lamp On' : 'Lamp Off'}</span>
@@ -1470,8 +1597,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
                 }}
                 className="os-touch-target hover:text-white cursor-pointer px-1"
               >
-                <span className="sm:hidden">2D</span>
-                <span className="hidden sm:inline">2D Mode</span>
+                2D Mode
               </button>
             </>
           )}
