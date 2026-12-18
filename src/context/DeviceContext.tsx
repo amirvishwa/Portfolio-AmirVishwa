@@ -5,6 +5,7 @@ interface DeviceContextType {
   prefersReducedMotion: boolean;
   isMobile: boolean;
   isTouch: boolean;
+  isIOS: boolean;
 }
 
 const DeviceContext = createContext<DeviceContextType>({
@@ -12,13 +13,24 @@ const DeviceContext = createContext<DeviceContextType>({
   prefersReducedMotion: false,
   isMobile: false,
   isTouch: false,
+  isIOS: false,
 });
+
+function detectIOS(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iP(hone|ad|od)/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
 
 export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [hasWebGL, setHasWebGL] = useState<boolean>(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [isTouch, setIsTouch] = useState<boolean>(false);
+  const [isIOS, setIsIOS] = useState<boolean>(false);
 
   useEffect(() => {
     // 1. WebGL capability check
@@ -39,10 +51,11 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const motionListener = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
     motionQuery.addEventListener('change', motionListener);
 
-    // 3. Mobile viewport & touch check
+    // 3. Mobile viewport, touch, & iOS WebKit check
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
       setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+      setIsIOS(detectIOS());
     };
 
     checkMobile();
@@ -55,7 +68,7 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   return (
-    <DeviceContext.Provider value={{ hasWebGL, prefersReducedMotion, isMobile, isTouch }}>
+    <DeviceContext.Provider value={{ hasWebGL, prefersReducedMotion, isMobile, isTouch, isIOS }}>
       {children}
     </DeviceContext.Provider>
   );

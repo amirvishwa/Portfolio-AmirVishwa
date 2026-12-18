@@ -622,7 +622,7 @@ export const RetroOS: React.FC<RetroOSProps> = ({
 
         {/* System Tray: Optional Desk Return + Lamp Toggle + Mute Toggle + Live Clock */}
         <div className="win95-inset px-2 py-0.5 h-[38px] sm:h-[24px] flex items-center gap-1.5 bg-[#c0c0c0] shrink-0">
-          {onExitToDesk && isCompact && (
+          {onExitToDesk && mode !== 'crt' && (
             <button
               type="button"
               aria-label="Return to 3D Desk"
@@ -630,10 +630,10 @@ export const RetroOS: React.FC<RetroOSProps> = ({
                 soundEngine.playClick();
                 onExitToDesk();
               }}
-              className="os-touch-target inline-flex items-center gap-1 font-os text-[11px] px-1 text-[#000080] font-bold cursor-pointer"
+              className="os-touch-target inline-flex items-center gap-1 font-os text-[11px] px-1.5 text-[#000080] font-bold cursor-pointer"
             >
               <Monitor className="w-3.5 h-3.5" />
-              <span>3D</span>
+              <span>Desk</span>
             </button>
           )}
           {onToggleLamp && (

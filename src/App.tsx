@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { CanvasErrorBoundary } from './components/canvas/CanvasErrorBoundary';
 import { useDevice } from './context/DeviceContext';
 import { DeskSceneView } from './retro/DeskSceneView';
@@ -6,10 +6,11 @@ import { ModelAuditView } from './retro/ModelAuditView';
 import { BiosBootScreen } from './retro/BiosBootScreen';
 import { RetroOS } from './retro/os/RetroOS';
 import { PortfolioRoute } from './retro/os/PortfolioApp';
+import { soundEngine } from './retro/soundEngine';
 import { MUSIC_PROJECT } from './data/music';
 
 export const App: React.FC = () => {
-  const { hasWebGL, isMobile } = useDevice();
+  const { hasWebGL, isMobile, isIOS } = useDevice();
 
   const params = useMemo(() => {
     if (typeof window === 'undefined') return new URLSearchParams();
@@ -42,8 +43,35 @@ export const App: React.FC = () => {
     setBooted(true);
     window.setTimeout(() => {
       setOverlayVisible(false);
-    }, 1150);
+    }, 950);
   };
+
+  // Unlock audio and start subtle ambient desk tone silently on the first user gesture anywhere
+  useEffect(() => {
+    let unlocked = false;
+    const onFirstGesture = (ev: Event) => {
+      if (unlocked) return;
+      const target = ev.target instanceof Element ? ev.target : null;
+      const clickedMute = Boolean(target?.closest('[aria-label*="ute audio"]'));
+      unlocked = true;
+      soundEngine.unlockAudio();
+      if (!clickedMute) {
+        soundEngine.startAmbient();
+      }
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchstart', onFirstGesture, true);
+      window.removeEventListener('keydown', onFirstGesture, true);
+    };
+
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchstart', onFirstGesture, true);
+      window.removeEventListener('keydown', onFirstGesture, true);
+    };
+  }, []);
 
   if (isModelAudit) {
     return (
@@ -62,6 +90,7 @@ export const App: React.FC = () => {
   }
 
   const use2DFallback = !hasWebGL || force2D;
+  const compactOS = isMobile || isIOS;
 
   return (
     <main className="w-screen h-[100dvh] overflow-hidden bg-black">
@@ -76,16 +105,24 @@ export const App: React.FC = () => {
         </button>
       )}
 
-      {/* Layer 1: Retro BIOS Boot Screen (fades slowly into 3D desk scene after START unlocks audio) */}
+      {/* Boot overlay (auto-fades smoothly into 3D desk at 100%) */}
       {overlayVisible && (
         <BiosBootScreen fadingOut={booted} onStart={handleStartBoot} />
       )}
 
       {/* Layer 2 & 3: Realistic 3D Desk + CRT OS, or full 2D fallback when WebGL unavailable */}
       {use2DFallback ? (
-        <div className="w-screen h-[100dvh] bg-[#008080]">
+        <div
+          className="w-screen h-[100dvh] bg-[#008080]"
+          style={{
+            paddingTop: 'env(safe-area-inset-top, 0px)',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            paddingLeft: 'env(safe-area-inset-left, 0px)',
+            paddingRight: 'env(safe-area-inset-right, 0px)',
+          }}
+        >
           <RetroOS
-            mode={isMobile ? 'mobile' : 'fullscreen'}
+            mode={compactOS ? 'mobile' : 'fullscreen'}
             portfolioRoute={fallbackRoute}
             onPortfolioNavigate={setFallbackRoute}
             onExitToDesk={hasWebGL ? () => setForce2D(false) : undefined}
@@ -96,9 +133,17 @@ export const App: React.FC = () => {
       ) : (
         <CanvasErrorBoundary
           fallback={
-            <div className="w-screen h-[100dvh] bg-[#008080]">
+            <div
+              className="w-screen h-[100dvh] bg-[#008080]"
+              style={{
+                paddingTop: 'env(safe-area-inset-top, 0px)',
+                paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+                paddingLeft: 'env(safe-area-inset-left, 0px)',
+                paddingRight: 'env(safe-area-inset-right, 0px)',
+              }}
+            >
               <RetroOS
-                mode={isMobile ? 'mobile' : 'fullscreen'}
+                mode={compactOS ? 'mobile' : 'fullscreen'}
                 portfolioRoute={fallbackRoute}
                 onPortfolioNavigate={setFallbackRoute}
                 lampOn={fallbackLampOn}

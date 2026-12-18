@@ -683,11 +683,13 @@ interface CameraRigProps {
   isZoomed: boolean;
   isMobile: boolean;
   isTouch: boolean;
+  useMobileOverlay: boolean;
   prefersReducedMotion: boolean;
   mobilePanRef: React.MutableRefObject<number>;
 }
 
 const DOLLY_DURATION_SEC = 1.25;
+const MOBILE_DOLLY_DURATION_SEC = 0.72;
 const DOLLY_ARC_OFFSET = new THREE.Vector3(0.032, 0.04, 0);
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
 const AXIS_X = new THREE.Vector3(1, 0, 0);
@@ -700,6 +702,7 @@ const CameraRig: React.FC<CameraRigProps> = ({
   isZoomed,
   isMobile,
   isTouch,
+  useMobileOverlay,
   prefersReducedMotion,
   mobilePanRef,
 }) => {
@@ -741,7 +744,7 @@ const CameraRig: React.FC<CameraRigProps> = ({
       CRT_SCREEN_LOCAL.width / 0.88 / (2 * Math.tan(fovRad / 2) * aspect);
     const zoomDist = Math.max(dForHeight, dForWidth);
 
-    const targetMobilePan = isMobile && !isZoomed ? mobilePanRef.current : 0;
+    const targetMobilePan = useMobileOverlay && !isZoomed ? mobilePanRef.current : 0;
     if (prefersReducedMotion) {
       dampedMobilePanRef.current = targetMobilePan;
     } else {
@@ -782,11 +785,18 @@ const CameraRig: React.FC<CameraRigProps> = ({
         desiredPos = desiredTarget.clone().add(orbitOffset);
       }
     } else {
-      desiredPos = DESK_CAM_POS.clone();
-      desiredTarget = DESK_CAM_TARGET.clone();
+      const pan = dampedMobilePanRef.current;
+      const panShift = new THREE.Vector3(pan * 0.45, 0, 0);
+      desiredPos = DESK_CAM_POS.clone().add(panShift);
+      desiredTarget = DESK_CAM_TARGET.clone().add(panShift);
+      if (Math.abs(pan) > 0.0005) {
+        const orbitOffset = desiredPos.clone().sub(desiredTarget);
+        orbitOffset.applyAxisAngle(AXIS_Y, -pan * THREE.MathUtils.degToRad(8));
+        desiredPos = desiredTarget.clone().add(orbitOffset);
+      }
     }
 
-    const allowParallax = !isZoomed && !isMobile && !isTouch && !prefersReducedMotion;
+    const allowParallax = !isZoomed && !useMobileOverlay && !isTouch && !prefersReducedMotion;
     const targetPx = allowParallax ? pointerRef.current.x : 0;
     const targetPy = allowParallax ? pointerRef.current.y : 0;
 
@@ -825,7 +835,11 @@ const CameraRig: React.FC<CameraRigProps> = ({
       transitionRef.current = {
         active: true,
         elapsed: 0,
-        duration: prefersReducedMotion ? 0.01 : DOLLY_DURATION_SEC,
+        duration: prefersReducedMotion
+          ? 0.01
+          : useMobileOverlay
+            ? MOBILE_DOLLY_DURATION_SEC
+            : DOLLY_DURATION_SEC,
         fromPos: currentPosRef.current.clone(),
         fromTarget: currentTargetRef.current.clone(),
       };
@@ -843,7 +857,7 @@ const CameraRig: React.FC<CameraRigProps> = ({
       tr.elapsed = Math.min(tr.duration, tr.elapsed + dt);
       const rawT = tr.duration > 0 ? tr.elapsed / tr.duration : 1;
       const eased = easeInOutCubic(rawT);
-      const arcWeight = isMobile ? 0 : Math.sin(eased * Math.PI);
+      const arcWeight = useMobileOverlay ? 0 : Math.sin(eased * Math.PI);
 
       currentPosRef.current
         .lerpVectors(tr.fromPos, desiredPos, eased)
@@ -878,8 +892,10 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   initialPortfolioRoute = { view: 'home' },
   onSwitchTo2D,
 }) => {
-  const { isMobile, isTouch, prefersReducedMotion } = useDevice();
+  const { isMobile, isTouch, isIOS, prefersReducedMotion } = useDevice();
+  const useMobileOverlay = isMobile || isIOS;
   const [isZoomed, setIsZoomed] = useState(initialZoom);
+  const [mobileOverlayOpen, setMobileOverlayOpen] = useState(initialZoom);
   const [portfolioRoute, setPortfolioRoute] = useState<PortfolioRoute>(initialPortfolioRoute);
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
   const [lampOn, setLampOn] = useState(true);
@@ -895,6 +911,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   } | null>(null);
   const mobilePanRef = useRef(0);
   const wasDraggingRef = useRef(false);
+  const mobileOverlayTimerRef = useRef<number | null>(null);
   const autoZoomInTimerRef = useRef<number | null>(null);
   const autoZoomOutTimerRef = useRef<number | null>(null);
   const manualExitLockRef = useRef(false);
@@ -902,7 +919,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   const zoomEnteredAtRef = useRef(0);
   const hoverReadyAtRef = useRef(0);
 
-  const hoverAutoZoomEnabled = booted && !isMobile && !isTouch && !prefersReducedMotion;
+  const hoverAutoZoomEnabled = booted && !useMobileOverlay && !isTouch && !prefersReducedMotion;
 
   useEffect(() => {
     if (booted) {
@@ -925,7 +942,14 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     }
   };
 
-  useEffect(() => clearHoverTimers, []);
+  useEffect(() => {
+    return () => {
+      clearHoverTimers();
+      if (mobileOverlayTimerRef.current !== null) {
+        window.clearTimeout(mobileOverlayTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     return soundEngine.subscribe(setMuted);
@@ -942,10 +966,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     if (!booted) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isZoomed) {
-        soundEngine.playClick();
-        clearHoverTimers();
-        manualExitLockRef.current = true;
-        setIsZoomed(false);
+        exitZoom();
         return;
       }
       if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1) {
@@ -954,10 +975,15 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booted, isZoomed]);
 
   const enterZoom = (fromHover = false) => {
     clearHoverTimers();
+    if (mobileOverlayTimerRef.current !== null) {
+      window.clearTimeout(mobileOverlayTimerRef.current);
+      mobileOverlayTimerRef.current = null;
+    }
     manualExitLockRef.current = false;
     mobilePanRef.current = 0;
     zoomEnteredAtRef.current = performance.now();
@@ -967,12 +993,24 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
       soundEngine.startAmbient();
     }
     setIsZoomed(true);
+    if (useMobileOverlay) {
+      const delay = prefersReducedMotion ? 0 : 520;
+      mobileOverlayTimerRef.current = window.setTimeout(() => {
+        mobileOverlayTimerRef.current = null;
+        setMobileOverlayOpen(true);
+      }, delay);
+    }
   };
 
   const exitZoom = () => {
     soundEngine.playClick();
     clearHoverTimers();
+    if (mobileOverlayTimerRef.current !== null) {
+      window.clearTimeout(mobileOverlayTimerRef.current);
+      mobileOverlayTimerRef.current = null;
+    }
     manualExitLockRef.current = true;
+    setMobileOverlayOpen(false);
     setIsZoomed(false);
   };
 
@@ -1070,7 +1108,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
   return (
     <div
       className="relative w-screen h-[100dvh] bg-[#15110d] overflow-hidden"
-      style={{ touchAction: booted && isMobile && !isZoomed ? 'none' : undefined }}
+      style={{ touchAction: booted && useMobileOverlay && !isZoomed ? 'none' : undefined }}
       onPointerDownCapture={(e) => {
         const targetEl = e.target instanceof Element ? e.target : null;
         pointerDownPosRef.current = {
@@ -1090,7 +1128,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         if (Math.hypot(dx, dy) > 6) {
           wasDraggingRef.current = true;
         }
-        if (booted && isMobile && !isZoomed && !down.startedOnButton) {
+        if (booted && useMobileOverlay && !isZoomed && !down.startedOnButton) {
           const panRangePx = Math.max(190, window.innerWidth * 0.52);
           mobilePanRef.current = THREE.MathUtils.clamp(down.startPan - dx / panRangePx, -1, 1);
         }
@@ -1126,6 +1164,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
           isZoomed={isZoomed}
           isMobile={isMobile}
           isTouch={isTouch}
+          useMobileOverlay={useMobileOverlay}
           prefersReducedMotion={prefersReducedMotion}
           mobilePanRef={mobilePanRef}
         />
@@ -1205,7 +1244,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
             lampOn={lampOn}
             booted={booted}
             isZoomed={isZoomed}
-            isMobile={isMobile}
+            isMobile={useMobileOverlay}
             showHint={lampHintVisible}
             onToggleLamp={toggleLamp}
           />
@@ -1281,8 +1320,8 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
             onClick={(e) => {
               const ev = e as unknown as { stopPropagation?: () => void };
               ev.stopPropagation?.();
-              // Clicking monitor zooms IN when at desk; never zooms OUT when focused inside monitor
-              if (!booted || isZoomed) return;
+              // Clicking monitor zooms IN when at desk; ignore drags/swipes
+              if (!booted || isZoomed || wasDraggingRef.current) return;
               enterZoom();
             }}
             onMaterialProcess={(mat) => {
@@ -1297,6 +1336,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
             booted={booted}
             isZoomed={isZoomed}
             isMobile={isMobile}
+            useStaticPreview={useMobileOverlay}
             lampOn={lampOn}
             onToggleLamp={toggleLamp}
             portfolioRoute={portfolioRoute}
@@ -1304,6 +1344,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
             onEnterZoom={() => enterZoom(false)}
             onExitZoom={exitZoom}
             onMonitorHoverChange={handleMonitorHoverChange}
+            shouldIgnoreClick={() => wasDraggingRef.current}
           />
         </group>
 
@@ -1354,11 +1395,20 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
         />
       </Canvas>
 
-      {/* Mobile Zoomed Full-Screen OS Overlay */}
-      {booted && isMobile && isZoomed && (
-        <div className="fixed inset-0 z-30 bg-[#008080] pb-[env(safe-area-inset-bottom,0px)]">
+      {/* Mobile / iOS Full-Screen 2D OS Overlay (opens cleanly after monitor dolly completes) */}
+      {booted && useMobileOverlay && mobileOverlayOpen && (
+        <div
+          data-mobile-os-overlay="true"
+          className="fixed inset-0 z-30 bg-[#008080] transition-opacity duration-250"
+          style={{
+            paddingTop: 'env(safe-area-inset-top, 0px)',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            paddingLeft: 'env(safe-area-inset-left, 0px)',
+            paddingRight: 'env(safe-area-inset-right, 0px)',
+          }}
+        >
           <RetroOS
-            mode="mobile"
+            mode={isMobile ? 'mobile' : 'fullscreen'}
             portfolioRoute={portfolioRoute}
             onPortfolioNavigate={setPortfolioRoute}
             onExitToDesk={exitZoom}
@@ -1371,18 +1421,18 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
       {/* Subtle Bottom Cue in Desk View */}
       {booted && !isZoomed && (
         <div
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap"
-          style={{ bottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
+          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-[11px] sm:text-xs whitespace-nowrap max-w-[calc(100vw-1.25rem)]"
+          style={{ bottom: 'max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))' }}
         >
           <button
             type="button"
             onClick={() => enterZoom(false)}
             className="os-touch-target inline-flex items-center gap-1.5 hover:text-[#4ade80] cursor-pointer px-1"
           >
-            <Monitor className="w-3.5 h-3.5 text-[#4ade80]" />
+            <Monitor className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
             <span>
-              {isMobile || isTouch || prefersReducedMotion
-                ? 'Swipe desk · Tap monitor'
+              {useMobileOverlay || isTouch || prefersReducedMotion
+                ? 'Swipe · Tap monitor'
                 : 'Hover or click monitor to open SAV-OS'}
             </span>
           </button>
@@ -1420,7 +1470,8 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
                 }}
                 className="os-touch-target hover:text-white cursor-pointer px-1"
               >
-                2D Mode
+                <span className="sm:hidden">2D</span>
+                <span className="hidden sm:inline">2D Mode</span>
               </button>
             </>
           )}
@@ -1428,7 +1479,7 @@ export const DeskSceneView: React.FC<DeskSceneViewProps> = ({
       )}
 
       {/* Subtle Top-Right Return Pill when Zoomed on Desktop */}
-      {booted && isZoomed && !isMobile && (
+      {booted && isZoomed && !useMobileOverlay && (
         <div
           className="fixed top-3 right-3 z-30 flex items-center gap-2 px-3 py-1.5 rounded bg-black/75 border border-white/20 backdrop-blur-sm text-[#e8dfd0] font-bios text-xs"
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}

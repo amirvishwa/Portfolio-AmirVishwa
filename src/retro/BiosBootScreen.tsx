@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
 import { useDevice } from '../context/DeviceContext';
-import { soundEngine } from './soundEngine';
 
 interface BiosBootScreenProps {
   fadingOut?: boolean;
@@ -12,7 +11,7 @@ interface BiosBootScreenProps {
  * Minimal black entrance screen:
  * - Centered name + small subtitle
  * - Single thin loading bar with % tied monotonically to real 3D asset loading
- * - Once 100% is reached, loader fades out and disappears, replaced in-place by START
+ * - Automatically fades smoothly into the 3D desk once loading reaches 100%
  */
 export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
   fadingOut = false,
@@ -21,13 +20,11 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
   const { prefersReducedMotion } = useDevice();
 
   const [displayPct, setDisplayPct] = useState(prefersReducedMotion ? 100 : 0);
-  const [loaderFading, setLoaderFading] = useState(prefersReducedMotion);
-  const [showStart, setShowStart] = useState(prefersReducedMotion);
-  const [started, setStarted] = useState(false);
 
   const maxTargetPctRef = useRef(prefersReducedMotion ? 100 : 0);
   const easedPctRef = useRef(prefersReducedMotion ? 100 : 0);
   const settledRef = useRef(prefersReducedMotion);
+  const completedRef = useRef(false);
 
   // Track monotonic target progress from Three.js DefaultLoadingManager via Drei's useProgress store
   useEffect(() => {
@@ -102,16 +99,14 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Gentle baseline trickle up to 18% while first GLTF manifests resolve so bar doesn't sit dead at 0%
       const activeBaseline = settledRef.current ? 100 : Math.max(maxTargetPctRef.current, 14);
       const target = Math.min(100, activeBaseline);
       const current = easedPctRef.current;
 
       if (current < target) {
         const diff = target - current;
-        // Calm pace while loading, slightly brisker final settle once assets are ready
         const maxRate = settledRef.current ? 78 : 54;
-        const speed = THREE_CLAMP(diff * 2.6, 12, maxRate);
+        const speed = clamp(diff * 2.6, 12, maxRate);
         const step = Math.min(diff, speed * dt);
         const next = Math.min(target, current + step);
         easedPctRef.current = next;
@@ -123,7 +118,7 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
       }
     };
 
-    function THREE_CLAMP(v: number, min: number, max: number) {
+    function clamp(v: number, min: number, max: number) {
       return Math.max(min, Math.min(max, v));
     }
 
@@ -131,50 +126,18 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [prefersReducedMotion]);
 
-  // When loading hits 100%, fade out the loader cleanly and replace it in-place with START
+  // Auto-fade directly into desk scene once loading reaches 100%
   useEffect(() => {
-    if (displayPct < 99.6 || showStart) return;
-    if (prefersReducedMotion) {
-      setLoaderFading(true);
-      setShowStart(true);
-      return;
-    }
+    if (displayPct < 99.6 || completedRef.current) return;
+    completedRef.current = true;
 
+    const delay = prefersReducedMotion ? 80 : 220;
     const fadeTimer = window.setTimeout(() => {
-      setLoaderFading(true);
-    }, 160);
+      onStart();
+    }, delay);
 
-    const swapTimer = window.setTimeout(() => {
-      setShowStart(true);
-    }, 440);
-
-    return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(swapTimer);
-    };
-  }, [displayPct, showStart, prefersReducedMotion]);
-
-  const handleStart = () => {
-    if (!showStart || started) return;
-    setStarted(true);
-    soundEngine.unlockAudio();
-    soundEngine.playClick();
-    soundEngine.playStartup();
-    soundEngine.startAmbient();
-    onStart();
-  };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.key === 'Enter' || e.key === ' ') && showStart) {
-        e.preventDefault();
-        handleStart();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showStart, started]);
+    return () => window.clearTimeout(fadeTimer);
+  }, [displayPct, onStart, prefersReducedMotion]);
 
   const pctRounded = Math.min(100, Math.round(displayPct));
 
@@ -197,33 +160,18 @@ export const BiosBootScreen: React.FC<BiosBootScreenProps> = ({
           </p>
         </div>
 
-        {/* Fixed-height centered slot: loader fades out completely and START appears in the same place */}
         <div className="h-14 flex items-center justify-center">
-          {!showStart ? (
-            <div
-              className={`w-60 sm:w-72 flex flex-col items-center gap-2.5 transition-opacity duration-250 ${
-                loaderFading ? 'opacity-0' : 'opacity-100'
-              }`}
-            >
-              <div className="w-full h-[2px] bg-white/15 overflow-hidden">
-                <div
-                  className="w-full h-full bg-white origin-left will-change-transform"
-                  style={{ transform: `scaleX(${Math.max(0, Math.min(1, displayPct / 100))})` }}
-                />
-              </div>
-              <span className="font-bios text-[11px] tabular-nums text-white/75 tracking-[0.14em]">
-                {pctRounded}%
-              </span>
+          <div className="w-60 sm:w-72 flex flex-col items-center gap-2.5">
+            <div className="w-full h-[2px] bg-white/15 overflow-hidden">
+              <div
+                className="w-full h-full bg-white origin-left will-change-transform"
+                style={{ transform: `scaleX(${Math.max(0, Math.min(1, displayPct / 100))})` }}
+              />
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleStart}
-              className="os-touch-target inline-flex items-center justify-center px-9 py-2.5 border border-white/85 bg-black text-white hover:bg-white hover:text-black font-bios text-xs sm:text-sm uppercase tracking-[0.26em] transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              START
-            </button>
-          )}
+            <span className="font-bios text-[11px] tabular-nums text-white/75 tracking-[0.14em]">
+              {pctRounded}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
